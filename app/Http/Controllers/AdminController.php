@@ -14,6 +14,7 @@ use App\Services\LeaveCardNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -356,20 +357,35 @@ class AdminController extends Controller
 
     public function getRemarks(Request $request)
     {
-        $cardInfoId = $request->id;
+        $validated = $request->validate([
+            'id' => 'required|integer',
+            'cardType' => ['required', Rule::in([PersonnelType::CODE_TEACHING, PersonnelType::CODE_NON_TEACHING])],
+        ]);
 
-        // Fetch the record from the card_info table
-        $cardInfo = CardInfo::find($cardInfoId);
+        $modelClass = PersonnelType::leaveCardModelClass($validated['cardType']);
+        $query = $modelClass::query()->whereKey($validated['id']);
 
-        if ($cardInfo) {
-            return response()->json([
-                'remarks' => $cardInfo->remarks, // Replace 'remarks' with the actual field name
-            ]);
+        // The route carries `auth` only — no `admin`, no ownership check — so
+        // without this any signed-in employee could read any card's remarks by
+        // walking the id. Admins keep full visibility.
+        $user = $request->user();
+        if ($user->usertype !== 'admin') {
+            $query->where('employee_profile_id', $user->id);
         }
 
+        $leaveCard = $query->first();
+
+        if (! $leaveCard) {
+            return response()->json(['error' => 'Record not found.'], 404);
+        }
+
+        // Non-teaching cards store the remark in leave_application_action, so a
+        // bare ->remarks returns null for every non-teaching row.
+        $remarksColumn = $this->leaveCardFieldMap($validated['cardType'])['remarks'];
+
         return response()->json([
-            'error' => 'Record not found.',
-        ], 404);
+            'remarks' => $leaveCard->{$remarksColumn},
+        ]);
     }
 
     private function validatedLeaveCardAttributes(Request $request, string $cardType): array

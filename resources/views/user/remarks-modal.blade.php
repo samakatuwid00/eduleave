@@ -21,18 +21,19 @@
 
 <script>
 $(document).on('click', '.btn-remarks', function () {
-  // Get the ID from the button's data-id attribute
-  var cardInfoId = $(this).data('id');
-  
-  // Make an AJAX request to fetch the remarks
+  var cardId = $(this).data('id');
+  // /get-remarks now requires cardType to pick the right leave-card table.
+  var cardType = $(this).data('card-type');
+
   $.ajax({
-    url: '/get-remarks', // Your route to fetch remarks
+    url: '/get-remarks',
     type: 'GET',
-    data: { id: cardInfoId },
+    data: { id: cardId, cardType: cardType },
     success: function (response) {
-      // Populate the modal's body with the remarks
-      $('#remarksModal .modal-body').html('<p>' + response.remarks + '</p>');
-      
+      // .text(), not .html() — remarks are operator-entered free text and must
+      // never be parsed as markup.
+      $('#remarksModal .modal-body').empty().append($('<p>').text(response.remarks || ''));
+
       // Open the modal using Bootstrap 5 modal method
       var myModal = new bootstrap.Modal(document.getElementById('remarksModal'));
       myModal.show();

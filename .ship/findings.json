@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "findings": [
+    {
+      "id": "a04e6b81cf35",
+      "path": "app/Http/Controllers/AdminController.php",
+      "category": "robustness",
+      "summary": "personneltype->code deref in store() safe only because leavecardmodelclass throws first",
+      "tier": "WATCH",
+      "first_seen": "2026-07-29",
+      "last_seen": "2026-07-29",
+      "runs": 2
+    },
+    {
+      "id": "b7d3e01a4c92",
+      "path": "app/Console/Commands/ImportMailBounces.php",
+      "category": "missing-dependency",
+      "summary": "webklex/laravel-imap imported but not in composer.json; command now fails loudly instead of running",
+      "tier": "WARNING",
+      "first_seen": "2026-07-29",
+      "last_seen": "2026-07-29",
+      "runs": 1
+    },
+    {
+      "id": "c51f88ba2e07",
+      "path": "app/Models/User.php",
+      "category": "dead-code",
+      "summary": "hasBouncedEmail() never called; bounced users get no verification mail and no UI explanation",
+      "tier": "WARNING",
+      "first_seen": "2026-07-29",
+      "last_seen": "2026-07-29",
+      "runs": 1
+    },
+    {
+      "id": "d9a2c7e34b18",
+      "path": "app/Console/Commands/ImportMailBounces.php",
+      "category": "correctness",
+      "summary": "prose fallback scans whole raw message for 5.x.x; quoted original could suppress a good address",
+      "tier": "WATCH",
+      "first_seen": "2026-07-29",
+      "last_seen": "2026-07-29",
+      "runs": 1
+    }
+  ]
+}
