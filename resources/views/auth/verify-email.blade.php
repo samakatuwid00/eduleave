@@ -8,12 +8,14 @@
     <!-- Include Alertify CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/alertify.min.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/themes/default.min.css"/>
-    <style>
-        #resend-verification-button:disabled {
-            cursor: not-allowed;
-            opacity: 0.65;
-        }
-    </style>
+    @unless ($hasBounced ?? false)
+        <style>
+            #resend-verification-button:disabled {
+                cursor: not-allowed;
+                opacity: 0.65;
+            }
+        </style>
+    @endunless
 </head>
 <body>
     @include('auth.login_css')
@@ -25,21 +27,55 @@
             <h2 style="margin: 0;">Email Verification</h2>
         </div>
 
-        <p style="margin-bottom: 20px; text-align: justify; color: #228B22">
-            {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-        </p>
+        @if ($hasBounced ?? false)
+            {{-- The address was rejected as undeliverable. Resending is pointless —
+                 User::sendEmailVerificationNotification() returns early while the
+                 bounce is recorded — so explain it and offer the only real fix. --}}
+            <p style="margin-bottom: 16px; text-align: justify; color: #B00020;">
+                {{ __('We could not deliver mail to :email. The address was rejected as undeliverable, usually because of a typing mistake.', ['email' => auth()->user()->email]) }}
+            </p>
+            <p style="margin-bottom: 20px; text-align: justify;">
+                {{ __('Enter the correct address below and we will send a new verification link. If the address is right, please contact your administrator.') }}
+            </p>
 
-        <!-- Buttons -->
-        <form id="resend-verification-form" method="POST" action="{{ route('verification.send') }}" style="margin-bottom: 10px;">
-            @csrf
-            <div class="input-box button">
-                <input
-                    id="resend-verification-button"
-                    type="submit"
-                    value="{{ ($cooldownSeconds ?? 0) > 0 ? __('Resend Verification Email (:seconds s)', ['seconds' => $cooldownSeconds]) : __('Resend Verification Email') }}"
-                    @disabled(($cooldownSeconds ?? 0) > 0)>
-            </div>
-        </form>
+            <form method="POST" action="{{ route('verification.email.correct') }}" style="margin-bottom: 10px;">
+                @csrf
+                @method('PATCH')
+                <div class="input-box">
+                    <label for="corrected-email">{{ __('Email Address') }}</label>
+                    <input
+                        id="corrected-email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        placeholder="example@gmail.com"
+                        required
+                        autofocus>
+                    @error('email')
+                        <span class="error" style="color: #B00020;">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="input-box button">
+                    <input type="submit" value="{{ __('Save and Resend Verification') }}">
+                </div>
+            </form>
+        @else
+            <p style="margin-bottom: 20px; text-align: justify; color: #228B22">
+                {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+            </p>
+
+            <!-- Buttons -->
+            <form id="resend-verification-form" method="POST" action="{{ route('verification.send') }}" style="margin-bottom: 10px;">
+                @csrf
+                <div class="input-box button">
+                    <input
+                        id="resend-verification-button"
+                        type="submit"
+                        value="{{ ($cooldownSeconds ?? 0) > 0 ? __('Resend Verification Email (:seconds s)', ['seconds' => $cooldownSeconds]) : __('Resend Verification Email') }}"
+                        @disabled(($cooldownSeconds ?? 0) > 0)>
+                </div>
+            </form>
+        @endif
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
@@ -63,6 +99,9 @@
             alertify.error("An error occurred while sending the verification email. Please try again.");
         @endif
 
+        {{-- Not emitted in the bounced state: the resend form does not exist there,
+             so this whole block would only reference missing elements. --}}
+        @unless ($hasBounced ?? false)
         const resendForm = document.getElementById('resend-verification-form');
         const resendButton = document.getElementById('resend-verification-button');
         const resendLabel = @json(__('Resend Verification Email'));
@@ -96,6 +135,7 @@
             resendButton.disabled = true;
             resendButton.value = @json(__('Sending...'));
         });
+        @endunless
     </script>
 </body>
 </html>

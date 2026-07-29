@@ -20,6 +20,7 @@ class EmailVerificationPromptController extends Controller
         if (! $user->hasVerifiedEmail()) {
             return view('auth.verify-email', [
                 'cooldownSeconds' => RateLimiter::availableIn($user->verificationEmailCooldownKey()),
+                'hasBounced' => $user->hasBouncedEmail(),
             ]);
         }
 

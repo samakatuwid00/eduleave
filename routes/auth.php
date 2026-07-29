@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\BouncedEmailController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
@@ -48,6 +49,12 @@ Route::middleware('auth')->group(function () {
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         ->middleware('throttle:verification-email')
         ->name('verification.send');
+
+    // Correcting an address that bounced. Shares the verification-email limiter
+    // rather than defining its own, so it honours auth.relaxed_rate_limits too.
+    Route::patch('email/bounced', [BouncedEmailController::class, 'update'])
+        ->middleware('throttle:verification-email')
+        ->name('verification.email.correct');
 
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');
