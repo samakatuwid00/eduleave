@@ -120,6 +120,33 @@ return [
     | per RFC 7505 — do not fail validation.
     */
     'validate_email_dns' => env('MAIL_VALIDATE_EMAIL_DNS', true),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Bounce Codes That Suppress An Address
+    |--------------------------------------------------------------------------
+    |
+    | RFC 3463 enhanced status codes that mean the recipient mailbox genuinely
+    | does not exist. Only these set users.email_bounced_at.
+    |
+    | Every OTHER 5.x.x is permanent but not an invalid address — 5.7.x is a
+    | policy/spam/DMARC rejection, 5.4.x is routing, 5.2.2 is a full mailbox that
+    | usually recovers. Suppressing on those would cut off valid users precisely
+    | when a provider starts throttling us, which is the failure this list exists
+    | to prevent. They are counted and logged instead.
+    |
+    | Deliberately an explicit list rather than a "5.1." prefix: 5.1.7 and 5.1.8
+    | describe a bad SENDER address, which says nothing about the recipient.
+    |
+    */
+
+    'bounce_suppress_codes' => [
+        '5.1.1',   // bad destination mailbox address
+        '5.1.2',   // bad destination system address
+        '5.1.3',   // bad destination mailbox address syntax
+        '5.1.6',   // mailbox has moved, no forwarding address
+        '5.1.10',  // recipient address has a null MX
+    ],
     // 'reply_to' => [
     //     'address' => env('MAIL_REPLY_TO_ADDRESS'),
     //     'name' => env('MAIL_REPLY_TO_NAME', env('MAIL_FROM_NAME')),

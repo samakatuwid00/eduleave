@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Support\BounceCode;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -63,7 +64,7 @@ class ImportMailBounces extends Command
         $processedFolder = config('imap.accounts.default.folders.processed', 'INBOX.Bounces');
         $dryRun = (bool) $this->option('dry-run');
 
-        $examined = $suppressed = $soft = 0;
+        $examined = $suppressed = $policy = $soft = 0;
 
         $messages = $client->getFolderByPath('INBOX')
             ->messages()
@@ -88,10 +89,27 @@ class ImportMailBounces extends Command
                 continue;   // not an NDR — leave it unread for a human
             }
 
-            if (! str_starts_with($code, '5')) {
+            $verdict = BounceCode::classify($code);
+
+            if ($verdict === BounceCode::SOFT) {
                 $soft++;
                 if (! $dryRun) {
                     $message->setFlag('Seen');
+                }
+
+                continue;
+            }
+
+            if ($verdict === BounceCode::POLICY) {
+                // Permanent, but not an invalid address — do NOT suppress. A rising
+                // count here is the early warning that our sending reputation is
+                // degrading, so it has to be visible without acting on it.
+                $policy++;
+                Log::warning('Policy rejection during bounce import', ['code' => $code]);
+
+                if (! $dryRun) {
+                    $message->setFlag('Seen');
+                    $this->fileAway($message, $processedFolder);
                 }
 
                 continue;
@@ -122,7 +140,7 @@ class ImportMailBounces extends Command
             }
         }
 
-        $this->info("Examined {$examined}, suppressed {$suppressed}, soft bounces ignored {$soft}.");
+        $this->info("Examined {$examined}, suppressed {$suppressed}, policy-rejected {$policy}, soft bounces ignored {$soft}.");
 
         return self::SUCCESS;
     }
