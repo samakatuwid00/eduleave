@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Mail\UserApprovedMail;
 use App\Mail\UserRejectedMail;
-use App\Models\CardInfo;
 use App\Models\EmployeeProfile;
 use App\Models\PersonnelType;
 use App\Models\User;
@@ -13,6 +12,7 @@ use App\Services\AutomationService;
 use App\Services\LeaveCardNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
@@ -305,38 +305,39 @@ class AdminController extends Controller
         ]);
 
         try {
-            // Create a new entry in the card_info table, including the user_id
             $profile = EmployeeProfile::query()
-                ->with('user')
+                ->with(['user', 'personnelType'])
                 ->where('employee_number', $request->employee_number)
                 ->firstOrFail();
-            $cardInfo = DB::transaction(function () use ($request, $profile) {
-                $cardInfo = CardInfo::create([
-                    'inclusive_period' => $request->inclusive_period,
-                    'nature_of_activity' => $request->nature_of_activity,
-                    'no_of_days_credited' => $request->no_of_days_credited,
-                    'dso_no_vsr' => $request->dso_no_vsr,
-                    'inclusive_dates' => $request->inclusive_dates,
-                    'no_days_leave' => $request->no_days_leave,
-                    'service_cred_bal' => $request->service_cred_bal,
-                    'leave_without_pay' => $request->leave_without_pay,
-                    'nature_of_leave' => $request->nature_of_leave,
-                    'dso_no_rol' => $request->dso_no_rol,
-                    'remarks' => $request->remarks,
-                    'emp_num' => $request->employee_number,
-                ]);
+
+            // Writes to teaching_leave_cards / non_teaching_leave_cards, resolved
+            // from the employee's personnel type. This used to write to CardInfo,
+            // whose table `card_info` no migration in this repository creates —
+            // so every add failed and the catch below reported it as a generic
+            // "please try again" rather than surfacing the missing table.
+            $cardType = $profile->personnelType->code;
+            $modelClass = $profile->leaveCardModelClass();
+
+            $leaveCard = DB::transaction(function () use ($request, $profile, $cardType, $modelClass) {
+                $attributes = $this->validatedLeaveCardAttributes($request, $cardType);
+                // FK targets employee_profiles.user_id, which is that table's key.
+                $attributes['employee_profile_id'] = $profile->user_id;
+
+                $leaveCard = $modelClass::create($attributes);
+
                 $this->audit->record(
                     'leave_card.created',
-                    'CardInfo',
-                    $cardInfo->getKey(),
-                    'Leave-card row '.$cardInfo->getKey(),
-                    after: $cardInfo->getAttributes(),
+                    class_basename($modelClass),
+                    $leaveCard->getKey(),
+                    'Leave-card row '.$leaveCard->getKey(),
+                    after: $leaveCard->getAttributes(),
                     reason: $request->change_reason,
                     employeeNumber: $profile->employee_number,
                 );
 
-                return $cardInfo;
+                return $leaveCard;
             });
+
             $this->automation->notifyEmployeeChange(
                 $profile,
                 'An administrator added a row to your leave card.',
@@ -344,13 +345,21 @@ class AdminController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Vacation service rendered added successfully!',
-                'data' => $cardInfo,
+                'message' => 'Entry added successfully!',
+                'data' => $leaveCard,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            // Was `catch (\Exception)` returning only a generic message, so the
+            // real cause never reached the log and the admin saw the same text
+            // whatever went wrong. Log it; keep the response non-specific.
+            Log::error('Failed to add leave-card row', [
+                'employee_number' => $request->employee_number,
+                'error' => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to add vacation service rendered. Please try again.',
+                'message' => 'Failed to add the leave-card entry. Please try again.',
             ], 500);
         }
     }
