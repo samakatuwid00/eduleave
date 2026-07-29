@@ -1,0 +1,281 @@
+/*
+ * Page-arrival skeleton — see resources/views/components/skeleton.blade.php.
+ *
+ * Replaces the fullscreen spinner overlay. Two things that overlay got wrong
+ * are structural rather than cosmetic, so they drive the whole file:
+ *
+ * 1. It covered the header and sidebar. Those are server-rendered and already
+ *    correct in the delivered HTML; greying them out made the page look less
+ *    ready than it was. The skeleton is absolutely positioned inside
+ *    .page-wrapper, which style.css already gives `position: relative`, so it
+ *    fills exactly the content region and nothing else. Deriving the box from
+ *    the layout rather than from hardcoded offsets means it keeps tracking the
+ *    content region at every breakpoint, including the collapsed-sidebar and
+ *    mobile variants, with no numbers here to drift out of sync.
+ *
+ * 2. Its background was hardcoded rgba(255,255,255,0.8), so a dark-theme user
+ *    got a white flash on every navigation. The surfaces below match the dark
+ *    palette already in eduleave.css (#111827 page, #1f2937 card, #374151
+ *    border).
+ *
+ * That file uses hardcoded html[data-admin-theme="dark"] selectors rather than
+ * custom properties; this follows the same convention instead of introducing a
+ * token layer for one component.
+ */
+
+.skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  /* .page-wrapper contributes padding-top:50px and .content 30px more, so the
+     skeleton's first block starts where real content starts. */
+  padding: 80px 10px 0 15px;
+  min-height: calc(100vh - 70px);
+  background: #fff;
+}
+
+html[data-admin-theme="dark"] .skeleton {
+  background: #111827;
+}
+
+.skeleton[hidden] {
+  display: none;
+}
+
+/* Fades out rather than snapping, so the swap to real content is not a jolt. */
+.skeleton.is-leaving {
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  pointer-events: none;
+}
+
+.skeleton-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- blocks ------------------------------------------------------------- */
+
+.sk {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e4e8ee;
+}
+
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+
+html[data-admin-theme="dark"] .sk {
+  background: #374151;
+}
+
+html[data-admin-theme="dark"] .sk::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* --- surfaces ----------------------------------------------------------- */
+
+.sk-card {
+  background: #fff;
+  border: 1px solid #d5dbe1;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+html[data-admin-theme="dark"] .sk-card {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+/* --- primitives --------------------------------------------------------- */
+
+.sk-title {
+  width: 200px;
+  height: 24px;
+  margin-bottom: 10px;
+}
+
+.sk-subtitle {
+  width: 280px;
+  height: 16px;
+}
+
+.sk-crumb {
+  width: 160px;
+  height: 14px;
+}
+
+.sk-line {
+  height: 12px;
+  margin-bottom: 10px;
+}
+
+.sk-alert {
+  height: 52px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.skeleton-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+/* --- dashboard ---------------------------------------------------------- */
+
+.skeleton-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* .dash-widget5 renders an 80px image beside a label and a count. */
+.sk-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 116px;
+}
+
+.sk-tile-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  flex: 0 0 80px;
+}
+
+.sk-tile-text {
+  flex: 1;
+}
+
+.sk-tile-text .sk-line:first-child {
+  width: 70%;
+  margin-left: auto;
+}
+
+.sk-tile-text .sk-line:last-child {
+  width: 45%;
+  height: 22px;
+  margin-left: auto;
+  margin-bottom: 0;
+}
+
+/* --- tables ------------------------------------------------------------- */
+
+.skeleton-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.sk-toolbar-left {
+  width: 180px;
+  height: 32px;
+}
+
+.sk-toolbar-right {
+  width: 220px;
+  height: 32px;
+}
+
+.sk-thead {
+  height: 44px;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 4px;
+}
+
+.sk-row {
+  height: 38px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+/*
+ * The leave-card tables are wide and their column count varies with the
+ * personnel type on <body data-card-type>, so the rows here are deliberately
+ * plain bars rather than a fixed column grid that would mismatch on some types.
+ */
+.skeleton-grid .sk-row {
+  height: 32px;
+}
+
+/* --- responsive --------------------------------------------------------- */
+
+@media (max-width: 991px) {
+  .skeleton {
+    /* .content drops to 15px padding at this breakpoint. */
+    padding: 65px 15px 0;
+  }
+
+  .skeleton-tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 575px) {
+  .skeleton-tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .skeleton-head,
+  .skeleton-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sk-crumb,
+  .sk-toolbar-left,
+  .sk-toolbar-right {
+    width: 100%;
+  }
+}
+
+/* --- reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::after {
+    display: none;
+  }
+
+  .skeleton.is-leaving {
+    transition: none;
+  }
+}

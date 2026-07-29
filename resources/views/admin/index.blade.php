@@ -8,7 +8,6 @@
   @include('admin.header')
   @include('admin.sidebar')
   @include('admin.body')
-  @include('admin.loader')
   @include('admin.footer')
 </div>
 </body>

@@ -7,13 +7,13 @@
 </head>
 <body>
 
-  @include('admin.loader')
 
 <div class="main-wrapper">
   @include('admin.header')
   @include('admin.sidebar')
 
   <div class="page-wrapper">
+    @include('components.skeleton', ['variant' => 'table', 'rows' => 8])
     <div class="content container-fluid">
       <div class="page-header">
         <div class="row">

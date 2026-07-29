@@ -1,4 +1,5 @@
 <div class="page-wrapper">
+  @include('components.skeleton', ['variant' => 'dashboard'])
     <div class="content container-fluid">
         <div class="page-header">
             <div class="row">

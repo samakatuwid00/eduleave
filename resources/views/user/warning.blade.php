@@ -7,8 +7,8 @@
   <div class="main-wrapper">
     @include('user.header')
     @include('user.sidebar')
-    @include('admin.loader')
     <div class="page-wrapper">
+      @include('components.skeleton', ['variant' => 'leave-card', 'rows' => 8, 'notice' => true])
       <div class="content container-fluid">
         <!-- Warning Message -->
         <div class="alert alert-warning alert-dismissible fade show" role="alert">

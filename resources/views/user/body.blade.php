@@ -1,4 +1,3 @@
-@include('admin.loader')
 
 @php
 $formatDate = static function ($dateString) {
@@ -11,6 +10,7 @@ $formatDate = static function ($dateString) {
 @endphp
 
 <div class="page-wrapper">
+  @include('components.skeleton', ['variant' => 'leave-card', 'rows' => 12, 'notice' => true])
   <div class="content container-fluid">
     <!-- Warning Message -->
     <div class="alert alert-success alert-dismissible fade show" role="alert">
