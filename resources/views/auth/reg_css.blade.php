@@ -16,7 +16,7 @@
     }
     .turnstile-container {
         width: 100%;
-        margin-top: 16px;
+        margin-top: 8px;
         overflow-x: auto;
     }
     form .text {
@@ -56,7 +56,7 @@
         max-width: 900px;
         width: 100%;
         border-radius: 6px;
-        padding: 30px;
+        padding: 22px 24px;
         margin: 0 15px;
         background: rgba(255, 255, 255, 0.8); /* White background with 90% opacity */
         box-shadow: 0 5px 10px rgba(0,0,0,0.1);
@@ -109,7 +109,7 @@
     }
     .container form{
         position: relative;
-        margin-top: 16px;
+        margin-top: 10px;
     }
     .container form .form{
         position: relative;
@@ -150,7 +150,7 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
         align-items: start;
         column-gap: 22px;
-        row-gap: 10px;
+        row-gap: 4px;
     }
     form .fields .input-field{
         display: flex;
@@ -226,8 +226,8 @@
         border-radius: 5px;
         border: 1px solid #aaa;
         padding: 0 12px;
-        height: 42px;
-        margin: 8px 0;
+        height: 38px;
+        margin: 4px 0 0;
         box-sizing: border-box; /* Ensures padding and border are included in the height */
     }
 
@@ -282,7 +282,7 @@
     .email-echo {
         color: #444;
         font-size: 13px;
-        margin: 14px 0 0;
+        margin: 8px 0 0;
         text-align: center;
     }
 
@@ -323,7 +323,7 @@
         border-radius: 3px;
         margin-top: 4px;
         opacity: 0.55;
-        padding: 7px 9px;
+        padding: 6px 9px;
         transition: opacity 0.15s ease;
     }
 
@@ -335,7 +335,7 @@
        earned at 12+ characters so "all rules met" and "comfortably strong" are
        visibly different states. */
     .pw-strength {
-        margin-bottom: 7px;
+        margin-bottom: 5px;
     }
 
     .pw-strength-track {
@@ -404,7 +404,7 @@
         display: flex;
         font-size: 11.5px;
         gap: 5px;
-        line-height: 1.5;
+        line-height: 1.45;
         transition: color 0.15s ease;
     }
 
@@ -455,7 +455,7 @@
         color: #6c757d;
         cursor: pointer;
         display: flex;
-        height: 42px;
+        height: 38px;
         justify-content: center;
         margin: 8px 0;
         padding: 0;
@@ -491,7 +491,7 @@
         outline: none;
         color: #fff;
         border-radius: 5px;
-        margin: 25px 0;
+        margin: 10px 0 0;
         background-color: #4070f4;
         transition: all 0.3s linear;
         cursor: pointer;
@@ -508,7 +508,7 @@
         background: transparent;
         border: 0;
         color: #6c757d;
-        height: 42px;
+        height: 38px;
         margin: 8px 0;
         max-width: 36px;
         padding: 0;

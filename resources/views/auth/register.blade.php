@@ -16,7 +16,7 @@
     @include('admin.loader')
     <div class="container">
         <!-- Header with Back Icon -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <header style="margin: 0;">Registration</header>
             <a
                 href="{{ route('welcome') }}"
