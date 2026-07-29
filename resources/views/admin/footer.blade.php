@@ -61,6 +61,14 @@
 <!-- Include AlertifyJS JS -->
 <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/alertify.min.js"></script>
 
+{{-- NOT a duplicate of the local bundle above, which is Bootstrap v4.6.0. This is
+     Bootstrap 5, and it must load LAST because every modal on the admin side is
+     written in Bootstrap 5 syntax — data-bs-dismiss / data-bs-toggle, and the
+     `new bootstrap.Modal()` JS API, neither of which exists in 4.x.
+     Removing it as a duplicate broke the modal close buttons and the add-entry
+     modal. See docs/improvements/bootstrap-version-audit.md. --}}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
   // Set AlertifyJS notification position
   alertify.set('notifier', 'position', 'top-right');

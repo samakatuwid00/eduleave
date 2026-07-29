@@ -27,4 +27,7 @@
     </div>
   </div>
 </div>
+{{-- Bootstrap 5 is loaded from user/footer.blade.php, not here. It must come
+     AFTER the local v4.6.0 bundle, and 4.6 also assigns window.bootstrap — so a
+     tag in this partial would be overwritten, since footer renders later. --}}
 
