@@ -114,4 +114,22 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Relaxed Auth Rate Limits
+    |--------------------------------------------------------------------------
+    |
+    | Registration, password reset and verification-email limits are tuned for a
+    | live site, which makes repeat testing on a staging domain impractical —
+    | registration allows two attempts per hour for the same address.
+    |
+    | Set AUTH_RELAXED_RATE_LIMITS=true on a staging host to widen them. This is
+    | deliberately NOT keyed to APP_ENV: staging runs with APP_ENV=production so
+    | that it exercises the same code paths as live, so the environment name
+    | cannot distinguish the two. Never enable this on a public production host.
+    |
+    */
+
+    'relaxed_rate_limits' => env('AUTH_RELAXED_RATE_LIMITS', false),
+
 ];
