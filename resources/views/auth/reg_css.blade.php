@@ -216,6 +216,45 @@
         padding: 7px 9px;
     }
 
+    /* Segmented strength bar. Five segments: one per server rule, plus a fifth
+       earned at 12+ characters so "all rules met" and "comfortably strong" are
+       visibly different states. */
+    .pw-strength {
+        margin-bottom: 7px;
+    }
+
+    .pw-strength-track {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+    }
+
+    .pw-strength-track span {
+        background: #e2e2e2;
+        border-radius: 3px;
+        height: 5px;
+        transition: background-color 0.2s ease;
+    }
+
+    .pw-strength[data-level="weak"]   .pw-strength-track span.on { background: #e5484d; }
+    .pw-strength[data-level="fair"]   .pw-strength-track span.on { background: #f5a524; }
+    .pw-strength[data-level="good"]   .pw-strength-track span.on { background: #7cc00c; }
+    .pw-strength[data-level="strong"] .pw-strength-track span.on { background: #1a7f37; }
+
+    .pw-strength-label {
+        color: #6b6b6b;
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        margin-top: 5px;
+    }
+
+    .pw-strength[data-level="weak"]   .pw-strength-label { color: #e5484d; }
+    .pw-strength[data-level="fair"]   .pw-strength-label { color: #b3760a; }
+    .pw-strength[data-level="good"]   .pw-strength-label { color: #5a8c08; }
+    .pw-strength[data-level="strong"] .pw-strength-label { color: #1a7f37; }
+
     .password-checklist ul {
         list-style: none;
         margin: 0;

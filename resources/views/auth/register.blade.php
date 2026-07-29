@@ -253,6 +253,16 @@
                                  data-for="password"
                                  data-confirm="conPassword"
                                  hidden>
+                                {{-- Segments give an at-a-glance sense of progress; the
+                                     rows below stay authoritative about what is actually
+                                     required, so the bar can never imply a password is
+                                     acceptable when a rule is still unmet. --}}
+                                <div class="pw-strength" data-strength>
+                                    <div class="pw-strength-track" aria-hidden="true">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                    <span class="pw-strength-label" data-strength-label>Password strength</span>
+                                </div>
                                 <ul role="list">
                                     <li data-rule="length"><span class="mark" aria-hidden="true"></span>At least 8 characters</li>
                                     <li data-rule="mixedCase"><span class="mark" aria-hidden="true"></span>Upper and lower case letter</li>
