@@ -1,0 +1,53 @@
+/*
+ * Submit-button pending state — see public/assets/js/form-pending.js.
+ *
+ * `.is-pending` lands on whichever element can host the spinner: the wrapping
+ * .input-box.button for an <input type="submit">, or the <button> itself.
+ */
+
+.is-pending {
+  position: relative;
+}
+
+.is-pending::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: form-pending-spin 0.6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes form-pending-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Keep the label clear of the spinner. */
+.is-pending > input[type="submit"],
+button.is-pending {
+  padding-right: 38px;
+  cursor: progress;
+}
+
+/* The register button centres a label and a navigator icon; the icon would sit
+   alongside the spinner and read as two separate indicators. */
+button.is-pending > i {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-pending::after {
+    animation: none;
+    border-color: rgba(255, 255, 255, 0.85);
+    border-top-color: rgba(255, 255, 255, 0.85);
+  }
+}

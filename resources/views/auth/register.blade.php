@@ -11,11 +11,10 @@
     @endif
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/auth-register.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/eduleave-loader.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-pending.css') }}">
 </head>
 
 <body>
-    @include('admin.loader')
     <div class="container">
         <!-- Header with Back Icon -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -38,7 +37,7 @@
             </a>
         </div>
 
-        <form method="POST" action="{{ route('register') }}" id="registerForm">
+        <form method="POST" action="{{ route('register') }}" id="registerForm" data-pending data-pending-label="Submitting…">
             @csrf
 
             <div class="form first">
@@ -340,23 +339,7 @@
         </form>
     </div>
 
-<script>
-    // Add event listener for form submission
-    document.getElementById('registerForm').addEventListener('submit', function(e) {
-        // Show the loader when the submit button is clicked
-        document.querySelector('.loader').style.display = 'flex';
-
-        // Prevent the default form submission to show the loader first
-        e.preventDefault();
-
-        // Submit the form immediately after showing the loader
-        this.submit();
-    });
-    // Hide the loader when the page has fully loaded
-    window.addEventListener('load', () => {
-        document.querySelector('.loader').style.display = 'none'; // Hide loader when the page is loaded
-    });
-</script>
+<script src="{{ asset('assets/js/form-pending.js') }}"></script>
 <script src="{{ asset('assets/js/email-typo-check.js') }}"></script>
 <script src="{{ asset('assets/js/password-checklist.js') }}"></script>
 <script src="{{ asset('assets/js/form-titlecase.js') }}"></script>

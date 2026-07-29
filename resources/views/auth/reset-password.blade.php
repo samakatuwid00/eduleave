@@ -8,16 +8,15 @@
     <title>Forgot Password</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/auth-login.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/eduleave-loader.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-pending.css') }}">
 </head>
 <body>
-    @include('admin.loader')
     <div class="wrapper">
         <!-- Title and Icon Back Button -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2 style="margin: 0;">Forgot Password</h2>
         </div>
-        <form method="POST" action="{{ route('password.store') }}" id="resetPasswordForm">
+        <form method="POST" action="{{ route('password.store') }}" id="resetPasswordForm" data-pending data-pending-label="Resetting…">
             @csrf
             @error('email')
             <span class="error">{{ $message }}</span>
@@ -87,32 +86,7 @@
             this.classList.toggle('fa-eye-slash');
         });
 
-        // Common function to show the loader and apply delay before submitting
-        function handleLoaderAndAction(e, actionType) {
-            // Show the loader
-            document.querySelector('.loader').style.display = 'flex';
-
-            // Prevent the default behavior (form submit or link click)
-            e.preventDefault();
-
-            // Delay the action (form submission or page redirection)
-            setTimeout(() => {
-                if (actionType === 'submit') {
-                    // Submit the form if it's a form submit event
-                    e.target.submit();
-                }
-            }, 300); // Adjust the delay as needed
-        }
-
-        // Add event listener to the form for submit action
-        document.getElementById('resetPasswordForm').addEventListener('submit', function(e) {
-            handleLoaderAndAction(e, 'submit'); // Handle form submission with loader
-        });
-
-        // Hide the loader once the page is fully loaded
-        window.addEventListener('load', () => {
-            document.querySelector('.loader').style.display = 'none';
-        });
     </script>
+    <script src="{{ asset('assets/js/form-pending.js') }}"></script>
 </body>
 </html>

@@ -7,10 +7,9 @@
     <link rel="icon" href="{{ asset('assets/images/icons8-leave-48.png') }}" type="image/png">
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/auth-login.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/eduleave-loader.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-pending.css') }}">
 </head>
     <body>
-            @include('admin.loader')
         <div class="wrapper">
             <!-- Title and Icon Back Button -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -33,7 +32,7 @@
                     <i class="fas fa-arrow-left"></i>
                 </a>
             </div>
-            <form method="POST" action="{{ route('login') }}"  id="loginForm">
+            <form method="POST" action="{{ route('login') }}"  id="loginForm" data-pending data-pending-label="Signing in…">
                 @csrf
                 @if (session('status'))
                     <span class="status-message">
@@ -113,22 +112,7 @@
             </form>
         </div>
 
-<script>
-    // Handle form submission
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-        // Show the loader
-        document.querySelector('.loader').style.display = 'flex';
-
-        // Prevent the default behavior (form submission)
-        e.preventDefault();
-
-        // Simulate a delay before submitting the form
-        setTimeout(() => {
-            // Submit the form after the delay
-            e.target.submit();
-        }, 300); // Adjust the delay as needed (in milliseconds)
-    });
-</script>
+<script src="{{ asset('assets/js/form-pending.js') }}"></script>
 <script src="{{ asset('assets/js/password-visibility.js') }}"></script>
     </body>
 </html>

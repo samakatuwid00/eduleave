@@ -18,10 +18,9 @@
     @endunless
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/auth-login.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/eduleave-loader.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-pending.css') }}">
 </head>
 <body>
-    @include('admin.loader')
 
     <div class="wrapper">
         <!-- Title -->
@@ -40,7 +39,7 @@
                 {{ __('Enter the correct address below and we will send a new verification link. If the address is right, please contact your administrator.') }}
             </p>
 
-            <form method="POST" action="{{ route('verification.email.correct') }}" style="margin-bottom: 10px;">
+            <form method="POST" action="{{ route('verification.email.correct') }}" style="margin-bottom: 10px;" data-pending data-pending-label="{{ __('Saving…') }}">
                 @csrf
                 @method('PATCH')
                 <div class="input-box">
@@ -67,7 +66,7 @@
             </p>
 
             <!-- Buttons -->
-            <form id="resend-verification-form" method="POST" action="{{ route('verification.send') }}" style="margin-bottom: 10px;">
+            <form id="resend-verification-form" method="POST" action="{{ route('verification.send') }}" style="margin-bottom: 10px;" data-pending data-pending-label="{{ __('Sending…') }}">
                 @csrf
                 <div class="input-box button">
                     <input
@@ -79,13 +78,15 @@
             </form>
         @endif
 
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}" data-pending data-pending-label="{{ __('Logging out…') }}">
             @csrf
             <div class="input-box button">
                 <input type="submit" value="{{ __('Log Out') }}" style="background-color: #DC3545;">
             </div>
         </form>
     </div>
+
+    <script src="{{ asset('assets/js/form-pending.js') }}"></script>
 
     <!-- Include Alertify JS -->
     <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/alertify.min.js"></script>

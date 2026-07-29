@@ -8,10 +8,9 @@
     <title>Forgot Password</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/auth-login.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/eduleave-loader.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-pending.css') }}">
 </head>
 <body>
-    @include('admin.loader')
     <div class="wrapper">
         <!-- Title and Icon Back Button -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -23,7 +22,7 @@
                 <i class="fas fa-arrow-left"></i>
             </a>
         </div>
-        <form method="POST" action="{{ route('password.email') }}" id="forgotPasswordForm">
+        <form method="POST" action="{{ route('password.email') }}" id="forgotPasswordForm" data-pending data-pending-label="Sending…">
             @csrf
             @if (session('status'))
                 <div class="status-message">{{ session('status') }}</div>
@@ -40,34 +39,6 @@
         </form>
     </div>
 
-    <script>
-        // Only handle loader for form submission
-        function handleLoaderAndAction(e, actionType) {
-            if (actionType === 'submit') {
-                // Show the loader for form submission
-                document.querySelector('.loader').style.display = 'flex';
-                e.preventDefault();
-                setTimeout(() => {
-                    e.target.submit(); // Submit form after a delay
-                }, 300); // Adjust the delay as needed
-            }
-        }
-
-        // Add event listeners for form submission
-        document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
-            handleLoaderAndAction(e, 'submit'); // Handle form submission
-        });
-
-        // Back Button should redirect immediately without loader interference
-        document.getElementById('backButton').addEventListener('click', function(e) {
-            // Just let the back button work normally without interference
-            window.location.href = e.target.getAttribute('href');
-        });
-
-        // Hide the loader once the page is fully loaded (for form submissions)
-        window.addEventListener('load', () => {
-            document.querySelector('.loader').style.display = 'none';
-        });
-    </script>
+    <script src="{{ asset('assets/js/form-pending.js') }}"></script>
 </body>
 </html>
