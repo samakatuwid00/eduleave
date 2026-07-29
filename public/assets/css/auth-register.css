@@ -259,6 +259,14 @@ form .fields .input-field.password-field{
     margin-top: 4px;
 }
 
+/* MUST come after the rule above. The `hidden` attribute is only `display:none`
+   in the UA stylesheet, so the author `display:block` beats it and the element
+   stays visible — which rendered a bare "Did you mean ?" under an empty field.
+   Any element carrying an explicit display needs this paired with it. */
+.email-suggestion[hidden] {
+    display: none;
+}
+
 .container form button.email-suggestion-apply {
     background: none;
     border: none;

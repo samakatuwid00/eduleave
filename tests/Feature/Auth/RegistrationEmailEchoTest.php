@@ -53,3 +53,18 @@ test('the typo suggester hook is still present', function () {
         ->assertSee('id="email-suggestion"', false)
         ->assertSee('email-typo-check.js', false);
 });
+
+test('the suggestion starts hidden and the stylesheet honours that', function () {
+    // The markup half.
+    $this->get('/register')
+        ->assertOk()
+        ->assertSee('id="email-suggestion" class="email-suggestion" hidden', false);
+
+    // The CSS half. `hidden` is only display:none in the UA stylesheet, so the
+    // author `display: block` on .email-suggestion overrode it and a bare
+    // "Did you mean ?" rendered under an empty field. No PHP test can see a
+    // stylesheet render, so assert the paired rule exists.
+    $css = file_get_contents(public_path('assets/css/auth-register.css'));
+
+    expect($css)->toContain('.email-suggestion[hidden]');
+});
