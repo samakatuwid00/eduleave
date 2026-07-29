@@ -155,7 +155,7 @@ test('admin user pages expose responsive sidebar and dark mode controls', functi
         ->assertSee('id="sidebar_close"', false)
         ->assertSee('id="theme_toggle"', false)
         ->assertSee('class="dashboard-table-shell"', false)
-        ->assertSee('Edu Leave. All rights reserved.');
+        ->assertSee('EduLeave. All rights reserved.');
 });
 
 test('admin can view a teaching leave card through the employee profile', function () {

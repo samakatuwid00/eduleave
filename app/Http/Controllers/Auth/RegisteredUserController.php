@@ -47,7 +47,7 @@ class RegisteredUserController extends Controller
             'personnel' => ['required', 'in:Teaching,Non-Teaching'],
             'station' => ['required', 'string', 'max:255'],
             'civil_status' => ['required', Rule::in(['Single', 'Married', 'Widowed', 'Separated', 'Annulled'])],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', config('mail.validate_email_dns') ? 'email:rfc,dns' : 'email:rfc', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:15'],
             'password' => ['required', 'confirmed', Rules\Password::min(8)->mixedCase()->numbers()->symbols()],
             'cf-turnstile-response' => [

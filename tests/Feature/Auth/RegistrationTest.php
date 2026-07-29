@@ -7,7 +7,7 @@ test('registration screen can be rendered', function () {
         ->assertSee('placeholder="example@gmail.com"', false)
         ->assertSee('name="civil_status"', false)
         ->assertSee('Select Civil Status')
-        ->assertSee('uppercase and lowercase letters');
+        ->assertSee('Min. 8 chars: upper &amp; lower, number, symbol.', false);
 });
 
 test('new users can register', function () {

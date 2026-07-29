@@ -18,4 +18,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
+    <!-- Mobile banner + nav overrides. Must load last to win over the theme. -->
+    <link rel="stylesheet" href="{{ asset('assets/css/eduleave-mobile.css') }}">
+
 

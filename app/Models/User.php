@@ -45,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_bounced_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -56,7 +57,19 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function sendEmailVerificationNotification(): void
     {
+        // A hard bounce means the address does not exist. Re-sending only
+        // produces another NDR against our sending reputation, so stop here
+        // and let the UI tell the user to contact an administrator.
+        if ($this->email_bounced_at !== null) {
+            return;
+        }
+
         $this->notify(new QueuedVerifyEmail);
+    }
+
+    public function hasBouncedEmail(): bool
+    {
+        return $this->email_bounced_at !== null;
     }
 
     public function verificationEmailCooldownKey(): string

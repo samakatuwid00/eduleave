@@ -2,11 +2,17 @@
     <div class="logo">
         <a href=""><em>Edu</em>Leave</a>
     </div>
-    <a href="#menu" class="menu-link"><i class="fa fa-bars"></i></a>
+    <button type="button" class="menu-link el-menu-btn" aria-controls="menu" aria-expanded="false">
+        <span class="el-burger" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+    </button>
     <nav id="menu" class="main-nav" role="navigation">
         <ul class="main-menu">
             <li class="has-submenu">
-                <a href="#">About Us</a>
+                <a href="#" class="el-submenu-label">About Us</a>
+                <button type="button" class="el-submenu-toggle" aria-expanded="false">
+                    About Us <span class="el-caret" aria-hidden="true"></span>
+                </button>
                 <ul class="sub-menu">
                     <li><a href="#what-we-do">What we do?</a></li>
                     <li><a href="#who-we-are">Who we are?</a></li>
@@ -39,7 +45,10 @@
                 @endif
                 @else
                 <li class="has-submenu">
-                    <a href="#">Log in / Register</a>
+                    <a href="#" class="el-submenu-label">Log in / Register</a>
+                    <button type="button" class="el-submenu-toggle" aria-expanded="false">
+                        Log in / Register <span class="el-caret" aria-hidden="true"></span>
+                    </button>
                     <ul class="sub-menu">
                         <li><a href="#" id="login-link">Log in</a></li>
                         <li><a href="#" id="register-link">Register</a></li>

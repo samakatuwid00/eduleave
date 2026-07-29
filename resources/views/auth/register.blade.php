@@ -270,9 +270,6 @@
             </div>
         </form>
     </div>
-</body>
-
-</html>
 
 <script>
     document.getElementById('togglePassword').addEventListener('click', function() {
@@ -302,3 +299,6 @@
         document.querySelector('.loader').style.display = 'none'; // Hide loader when the page is loaded
     });
 </script>
+</body>
+
+</html>

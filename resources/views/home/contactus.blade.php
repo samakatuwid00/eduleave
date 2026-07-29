@@ -17,17 +17,24 @@
 <script>
 // JavaScript for modal functionality
 const modal = document.getElementById('contactModal');
+// #contactModalToggle is commented out in the markup above, so this is null.
+// The unguarded addEventListener on it threw a TypeError that aborted the rest
+// of this script — including the Close button binding below.
 const openButton = document.getElementById('contactModalToggle');
 const closeButton = document.getElementById('closeModal');
 
-openButton.addEventListener('click', (event) => {
-    event.preventDefault();
-    modal.style.display = 'block';
-});
+if (openButton) {
+    openButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        modal.style.display = 'block';
+    });
+}
 
-closeButton.addEventListener('click', () => {
-    modal.style.display = 'none';
-});
+if (closeButton) {
+    closeButton.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+}
 
 window.addEventListener('click', (event) => {
     if (event.target === modal) {
@@ -42,7 +49,10 @@ window.addEventListener('click', (event) => {
 .modal {
     display: none;
     position: fixed;
-    z-index: 1;
+    /* Above .main-header (12) and the mobile menu scrim (10). At z-index:1 the
+       modal rendered underneath both, so it appeared dimmed with the hero
+       headline painting straight over it. */
+    z-index: 1000;
     left: 0;
     top: 0;
     width: 100%;

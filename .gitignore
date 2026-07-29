@@ -7,8 +7,11 @@
 /storage/pail
 /vendor
 .env
+.env.*
+.env_*
 .env.backup
 .env.production
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
@@ -59,3 +62,6 @@ graphify_ignore_guide.md
 # OpenSpec files
 openspec/
 SKILL.md
+
+# Ship gate machine state (acknowledged.json stays tracked)
+.ship/findings.json

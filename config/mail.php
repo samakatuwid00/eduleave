@@ -112,6 +112,14 @@ return [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
+
+    /*
+    | Whether registration validates the email domain with a live MX lookup.
+    | On by default. Disabled under phpunit so the suite does not depend on a
+    | resolver, and so fixture domains like example.com — which publish a null MX
+    | per RFC 7505 — do not fail validation.
+    */
+    'validate_email_dns' => env('MAIL_VALIDATE_EMAIL_DNS', true),
     // 'reply_to' => [
     //     'address' => env('MAIL_REPLY_TO_ADDRESS'),
     //     'name' => env('MAIL_REPLY_TO_NAME', env('MAIL_FROM_NAME')),

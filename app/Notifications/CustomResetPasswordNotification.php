@@ -2,15 +2,14 @@
 
 namespace App\Notifications;
 
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 /**
  * Send a password reset notification to the user.
  *
  * @param  string  $token
  */
-
 class CustomResetPasswordNotification extends Notification
 {
     private $url;
@@ -29,7 +28,7 @@ class CustomResetPasswordNotification extends Notification
     {
         return (new MailMessage)
             ->subject('Password Reset Request')
-            ->greeting('Hello ' . $notifiable->name . ',')
+            ->greeting('Hello '.$notifiable->name.',')
             ->line('We received a request to reset your password.')
             ->line('Click the button below to reset your password:')
             ->action('Reset Password', $this->url)

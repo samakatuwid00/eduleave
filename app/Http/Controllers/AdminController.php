@@ -4,16 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Mail\UserApprovedMail;
 use App\Mail\UserRejectedMail;
-use App\Models\CardInfo;
 use App\Models\EmployeeProfile;
 use App\Models\PersonnelType;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
+    private const LEAVE_CARD_RULES = [
+        'inclusive_period' => 'nullable|string|max:255',
+        'nature_of_activity' => 'nullable|string|max:255',
+        'no_of_days_credited' => 'nullable|numeric|min:0',
+        'dso_no_vsr' => 'nullable|string|max:255',
+        'inclusive_dates' => 'nullable|string|max:255',
+        'no_days_leave' => 'nullable|numeric|min:0',
+        'service_cred_bal' => 'nullable|numeric|min:0',
+        'leave_without_pay' => 'nullable|numeric|min:0',
+        'nature_of_leave' => 'nullable|string|max:255',
+        'dso_no_rol' => 'nullable|string|max:255',
+        'remarks' => 'nullable|string|max:255',
+    ];
+
     public function all_users()
     {
         $users = User::with('employeeProfile.personnelType')
@@ -190,86 +204,67 @@ class AdminController extends Controller
 
     public function store(Request $request)
     {
-        // Validate incoming request
-        $request->validate([
-            'inclusive_period' => 'nullable|string|max:255',
-            'nature_of_activity' => 'nullable|string|max:255',
-            'no_of_days_credited' => 'nullable|integer|min:0',
-            'dso_no_vsr' => 'nullable|string|max:255',
-            'inclusive_dates' => 'nullable|string|max:255',
-            'no_days_leave' => 'nullable|integer|min:0',
-            'service_cred_bal' => 'nullable|integer|min:0',
-            'leave_without_pay' => 'nullable|integer|min:0',
-            'nature_of_leave' => 'nullable|string|max:255',
-            'dso_no_rol' => 'nullable|string|max:255',
-            'remarks' => 'nullable|string|max:255',
+        $validated = $request->validate(self::LEAVE_CARD_RULES + [
             'employee_number' => 'required|exists:employee_profiles,employee_number',
         ]);
 
-        try {
-            // Create a new entry in the card_info table, including the user_id
-            $cardInfo = CardInfo::create([
-                'inclusive_period' => $request->inclusive_period,
-                'nature_of_activity' => $request->nature_of_activity,
-                'no_of_days_credited' => $request->no_of_days_credited,
-                'dso_no_vsr' => $request->dso_no_vsr,
-                'inclusive_dates' => $request->inclusive_dates,
-                'no_days_leave' => $request->no_days_leave,
-                'service_cred_bal' => $request->service_cred_bal,
-                'leave_without_pay' => $request->leave_without_pay,
-                'nature_of_leave' => $request->nature_of_leave,
-                'dso_no_rol' => $request->dso_no_rol,
-                'remarks' => $request->remarks,
-                'emp_num' => $request->employee_number,
-            ]);
+        $profile = EmployeeProfile::query()
+            ->where('employee_number', $validated['employee_number'])
+            ->firstOrFail();
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Vacation service rendered added successfully!',
-                'data' => $cardInfo,
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to add vacation service rendered. Please try again.',
-            ], 500);
-        }
+        $modelClass = $profile->leaveCardModelClass();
+        $cardType = $profile->personnelType->code;
+
+        $attributes = $this->mapToLeaveCardColumns($validated, $cardType);
+        $attributes['employee_profile_id'] = $profile->user_id;
+
+        $leaveCard = $modelClass::create($attributes);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Entry added successfully!',
+            'data' => $leaveCard,
+        ]);
     }
 
     public function getRemarks(Request $request)
     {
-        $cardInfoId = $request->id;
+        $validated = $request->validate([
+            'id' => 'required|integer',
+            'cardType' => ['required', Rule::in([PersonnelType::CODE_TEACHING, PersonnelType::CODE_NON_TEACHING])],
+        ]);
 
-        // Fetch the record from the card_info table
-        $cardInfo = CardInfo::find($cardInfoId);
+        $modelClass = PersonnelType::leaveCardModelClass($validated['cardType']);
+        $query = $modelClass::query()->whereKey($validated['id']);
 
-        if ($cardInfo) {
-            return response()->json([
-                'remarks' => $cardInfo->remarks, // Replace 'remarks' with the actual field name
-            ]);
+        $user = $request->user();
+        if ($user->usertype !== 'admin') {
+            $query->where('employee_profile_id', $user->id);
         }
 
+        $leaveCard = $query->first();
+
+        if (! $leaveCard) {
+            return response()->json(['error' => 'Record not found.'], 404);
+        }
+
+        $remarksColumn = $this->leaveCardFieldMap($validated['cardType'])['remarks'];
+
         return response()->json([
-            'error' => 'Record not found.',
-        ], 404);
+            'remarks' => $leaveCard->{$remarksColumn},
+        ]);
     }
 
     private function validatedLeaveCardAttributes(Request $request, string $cardType): array
     {
-        $validated = $request->validate([
-            'inclusive_period' => 'nullable|string|max:255',
-            'nature_of_activity' => 'nullable|string|max:255',
-            'no_of_days_credited' => 'nullable|numeric|min:0',
-            'dso_no_vsr' => 'nullable|string|max:255',
-            'inclusive_dates' => 'nullable|string|max:255',
-            'no_days_leave' => 'nullable|numeric|min:0',
-            'service_cred_bal' => 'nullable|numeric|min:0',
-            'leave_without_pay' => 'nullable|numeric|min:0',
-            'nature_of_leave' => 'nullable|string|max:255',
-            'dso_no_rol' => 'nullable|string|max:255',
-            'remarks' => 'nullable|string|max:255',
-        ]);
+        return $this->mapToLeaveCardColumns($request->validate(self::LEAVE_CARD_RULES), $cardType);
+    }
 
+    /**
+     * Translate validated request fields into the column names of one card type.
+     */
+    private function mapToLeaveCardColumns(array $validated, string $cardType): array
+    {
         $attributes = [];
 
         foreach ($this->leaveCardFieldMap($cardType) as $requestField => $column) {

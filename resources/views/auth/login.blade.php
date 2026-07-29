@@ -99,8 +99,7 @@
                 </div>
             </form>
         </div>
-    </body>
-</html>
+
 <script>
     // Get the password input and the eye icon
     const togglePasswordIcon = document.getElementById('togglePasswordIcon');
@@ -132,3 +131,5 @@
         }, 300); // Adjust the delay as needed (in milliseconds)
     });
 </script>
+    </body>
+</html>

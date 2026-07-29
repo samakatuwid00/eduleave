@@ -121,14 +121,14 @@
     </div>
   </div>
   @include('user.more_info')
+  @include('user.contactus')
+  @include('user.footer')
+  @if(session('welcome_message'))
+  <script>
+      document.addEventListener('DOMContentLoaded', function () {
+          alertify.success("{{ session('welcome_message') }}");
+      });
+  </script>
+  @endif
 </body>
 </html>
-@include('user.contactus')
-@include('user.footer')
-@if(session('welcome_message'))
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        alertify.success("{{ session('welcome_message') }}");
-    });
-</script>
-@endif

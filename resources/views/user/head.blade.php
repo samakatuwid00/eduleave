@@ -14,7 +14,7 @@
   })();
 </script>
 <link rel="icon" href="{{ asset('assets/images/icons8-leave-48.png') }}" type="image/png">
-<link href="{{ asset('css?family=Roboto:300,400,500,700,900') }}" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('usercss/assets/css/bootstrap.min.css') }}">
 <link rel="stylesheet" href="{{ asset('usercss/assets/plugins/fontawesome/css/all.min.css') }}">
 <link rel="stylesheet" href="{{ asset('usercss/assets/plugins/fontawesome/css/fontawesome.min.css') }}">

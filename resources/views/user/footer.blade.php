@@ -63,6 +63,24 @@
 <script src="https://cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/alertify.min.js"></script>
 
 <script>
+  // Remarks modal (markup in user/remarks-modal.blade.php). Delegated, so it is
+  // a no-op on pages that include this footer without the modal.
+  $(document).on('click', '.btn-remarks', function () {
+    $.ajax({
+      url: '/get-remarks',
+      type: 'GET',
+      data: { id: $(this).data('id'), cardType: $(this).data('card-type') },
+      success: function (response) {
+        // .text() — remarks are operator-entered free text and must never render as HTML
+        $('#remarksModal .modal-body').empty().append($('<p>').text(response.remarks || ''));
+        new bootstrap.Modal(document.getElementById('remarksModal')).show();
+      },
+      error: function (xhr, status, error) {
+        console.error('Error fetching remarks:', error);
+      }
+    });
+  });
+
   // Set AlertifyJS notification position
   alertify.set('notifier', 'position', 'top-right');
 

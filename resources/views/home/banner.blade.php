@@ -1,7 +1,9 @@
 <section class="section main-banner" id="top" data-section="section1">
-    <video autoplay muted loop id="bg-video">
-        <source src="{{ asset('assets/images/banner-video.mp4') }}" type="video/mp4" />
-    </video>
+    {{-- playsinline: without it iOS Safari refuses inline autoplay and takes over
+         fullscreen. preload="none" plus the JS source-swap in custom.js keeps the
+         8 MB file off phones entirely; the .main-banner gradient is the hero there. --}}
+    <video autoplay muted loop playsinline preload="none" id="bg-video"
+           data-src="{{ asset('assets/images/banner-video.mp4') }}"></video>
 
     <div class="video-overlay header-text">
         <div class="caption">
@@ -27,17 +29,8 @@
     </div>
 </section>
 
-<style>
-    html, body {
-        margin: 0;
-        overflow: hidden; /* Prevent scrolling */
-    }
-
-    /* Disable overflow: hidden on smaller screens (mobile) */
-    @media (max-width: 768px) {
-        html, body {
-            overflow: auto; /* Enable scrolling */
-        }
-    }
-</style>
+{{-- The former `html, body { overflow: hidden }` block lived here and was released
+     only at 768px, while the nav collapses at 950px — so 769-950px could not scroll
+     at all. Scroll locking now happens via body.el-nav-open in eduleave-mobile.css,
+     scoped to the moment the mobile menu is actually open. --}}
 
