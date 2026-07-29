@@ -185,11 +185,38 @@
                             <label>Email</label>
                             <input
                                 type="email"
+                                id="email"
                                 name="email"
                                 placeholder="example@gmail.com"
                                 value="{{ old('email') }}"
+                                aria-describedby="email-suggestion"
                                 required>
+                            {{-- Filled by the typo check in email-typo-check.js. A
+                                 suggestion only — it never blocks submission, since a
+                                 legitimate address on an unlisted domain must still
+                                 get through. --}}
+                            <small id="email-suggestion" class="email-suggestion" hidden>
+                                Did you mean <button type="button" class="email-suggestion-apply"></button>?
+                            </small>
                             @error('email')
+                            <span class="error">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Confirm Email -->
+                        <div class="input-field">
+                            <label>Confirm Email</label>
+                            <input
+                                type="email"
+                                id="email_confirmation"
+                                name="email_confirmation"
+                                placeholder="Re-enter your email"
+                                value="{{ old('email_confirmation') }}"
+                                onpaste="return false;"
+                                autocomplete="off"
+                                required>
+                            <small id="email-match" class="email-match" hidden></small>
+                            @error('email_confirmation')
                             <span class="error">{{ $message }}</span>
                             @enderror
                         </div>
@@ -299,6 +326,7 @@
         document.querySelector('.loader').style.display = 'none'; // Hide loader when the page is loaded
     });
 </script>
+<script src="{{ asset('assets/js/email-typo-check.js') }}"></script>
 </body>
 
 </html>
