@@ -41,6 +41,41 @@
     return document.querySelectorAll('.skeleton');
   }
 
+  /*
+   * The real content sits behind the skeleton, not underneath it in the
+   * accessibility sense — it is still in the tab order. Without this a keyboard
+   * user can tab into buttons and links they cannot see, and a screen reader
+   * can read out a page the sighted user is being told is still loading.
+   *
+   * .content is a SIBLING of .skeleton inside .page-wrapper, so marking it
+   * inert leaves the skeleton itself reachable.
+   */
+  function contentSibling(skeleton) {
+    const wrapper = skeleton.closest('.page-wrapper');
+
+    return wrapper ? wrapper.querySelector('.content') : null;
+  }
+
+  function setContentInert(skeleton, inert) {
+    const content = contentSibling(skeleton);
+
+    // Feature-detected: older browsers simply keep the current behaviour rather
+    // than getting a half-applied attribute that styles nothing.
+    if (!content || !('inert' in HTMLElement.prototype)) {
+      return;
+    }
+
+    content.inert = inert;
+  }
+
+  function setLabel(skeleton, text) {
+    const label = skeleton.querySelector('.skeleton-label');
+
+    if (label) {
+      label.textContent = text;
+    }
+  }
+
   function clearSkeletons() {
     if (cleared) {
       return;
@@ -56,6 +91,9 @@
       if (contentRegion) {
         contentRegion.removeAttribute('aria-busy');
       }
+
+      setContentInert(skeleton, false);
+      setLabel(skeleton, '');
 
       window.setTimeout(() => {
         skeleton.hidden = true;
@@ -99,12 +137,32 @@
     if (contentRegion) {
       contentRegion.setAttribute('aria-busy', 'true');
     }
+
+    // Writing the label now, rather than rendering it in the HTML, is what makes
+    // the live region actually announce. See the partial for why.
+    setLabel(skeleton, skeleton.dataset.skeletonLabel || 'Loading page content');
   });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', clearWhenContentReady);
-  } else {
+  /*
+   * inert cannot be applied above. This script tag is the last line of the
+   * partial and .content is the NEXT sibling the parser reaches, so during the
+   * initial parse querySelector('.content') finds nothing and the call is a
+   * no-op — the guard swallows it silently, which is how an earlier revision of
+   * this file shipped the feature as dead code.
+   *
+   * aria-busy and the label above are unaffected: .page-wrapper is already open
+   * and .skeleton-label is inside this partial, so both exist at parse time and
+   * are better set as early as possible.
+   */
+  function onDomReady() {
+    skeletons().forEach((skeleton) => setContentInert(skeleton, true));
     clearWhenContentReady();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onDomReady);
+  } else {
+    onDomReady();
   }
 
   // Nothing may leave a skeleton up indefinitely — not a script error, not a

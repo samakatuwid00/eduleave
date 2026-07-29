@@ -23,8 +23,12 @@
     $notice = $notice ?? false;
 @endphp
 
-<div class="skeleton" data-skeleton="{{ $variant }}" role="status" aria-live="polite">
-    <span class="skeleton-label">{{ __('Loading page content') }}</span>
+<div class="skeleton" data-skeleton="{{ $variant }}" data-skeleton-label="{{ __('Loading page content') }}">
+    {{-- Deliberately empty. A live region only announces CHANGES to its
+         contents, so text present in the initial HTML is generally never spoken.
+         eduleave-skeleton.js writes the label in once the region is
+         established, which is a change and does announce. --}}
+    <span class="skeleton-label" role="status" aria-live="polite"></span>
 
     {{-- The blocks are decoration; the label above is the only thing a screen
          reader should reach. --}}
