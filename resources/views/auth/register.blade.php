@@ -238,34 +238,6 @@
                                 name="password"
                                 aria-describedby="password-requirements"
                                 required>
-                            {{-- Live checklist instead of a static hint: it states the
-                                 same rules but shows which are already met. Rows mirror
-                                 Rules\Password in RegisteredUserController. --}}
-                            <div id="password-requirements"
-                                 class="password-checklist"
-                                 data-password-checklist
-                                 data-for="password"
-                                 data-confirm="conPassword">
-                                {{-- Segments give an at-a-glance sense of progress; the
-                                     rows below stay authoritative about what is actually
-                                     required, so the bar can never imply a password is
-                                     acceptable when a rule is still unmet. --}}
-                                <div class="pw-strength" data-strength>
-                                    <div class="pw-strength-track" aria-hidden="true">
-                                        <span></span><span></span><span></span><span></span><span></span>
-                                    </div>
-                                    <span class="pw-strength-label" data-strength-label>Password strength</span>
-                                </div>
-                                <ul role="list">
-                                    <li data-rule="length"><span class="mark" aria-hidden="true"></span>At least 8 characters</li>
-                                    <li data-rule="mixedCase"><span class="mark" aria-hidden="true"></span>Upper and lower case letter</li>
-                                    <li data-rule="number"><span class="mark" aria-hidden="true"></span>At least one number</li>
-                                    <li data-rule="symbol"><span class="mark" aria-hidden="true"></span>At least one symbol</li>
-                                    <li data-rule="match"><span class="mark" aria-hidden="true"></span>Both passwords match</li>
-                                </ul>
-                                {{-- Screen readers get one count, not five toggles. --}}
-                                <p class="sr-only" role="status" data-password-checklist-status></p>
-                            </div>
                             @error('password')
                             <span class="error password-error">{{ $message }}</span>
                             @enderror
@@ -288,6 +260,37 @@
                             @error('password_confirmation')
                             <span class="error password-error">{{ $message }}</span>
                             @enderror
+                        </div>
+
+                        {{-- Its own full-width grid row rather than living inside the
+                             Password cell: at one third of the form it was taller than
+                             the fields above it, which is what stretched the page.
+                             Spanning lets the rules sit two-up and stay short.
+                             aria-describedby on the input still reaches it by id. --}}
+                        <div id="password-requirements"
+                             class="password-checklist"
+                             data-password-checklist
+                             data-for="password"
+                             data-confirm="conPassword">
+                            {{-- Segments give an at-a-glance sense of progress; the rows
+                                 stay authoritative about what is actually required, so
+                                 the bar can never imply a password is acceptable while a
+                                 rule is unmet. --}}
+                            <div class="pw-strength" data-strength>
+                                <div class="pw-strength-track" aria-hidden="true">
+                                    <span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                                <span class="pw-strength-label" data-strength-label>Password strength</span>
+                            </div>
+                            <ul role="list">
+                                <li data-rule="length"><span class="mark" aria-hidden="true"></span>At least 8 characters</li>
+                                <li data-rule="mixedCase"><span class="mark" aria-hidden="true"></span>Upper and lower case letter</li>
+                                <li data-rule="number"><span class="mark" aria-hidden="true"></span>At least one number</li>
+                                <li data-rule="symbol"><span class="mark" aria-hidden="true"></span>At least one symbol</li>
+                                <li data-rule="match"><span class="mark" aria-hidden="true"></span>Both passwords match</li>
+                            </ul>
+                            {{-- Screen readers get one count, not five toggles. --}}
+                            <p class="sr-only" role="status" data-password-checklist-status></p>
                         </div>
 
                     </div>

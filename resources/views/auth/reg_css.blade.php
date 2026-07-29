@@ -60,6 +60,37 @@
         margin: 0 15px;
         background: rgba(255, 255, 255, 0.8); /* White background with 90% opacity */
         box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        /* The card scrolls internally instead of growing the page. Keeps the
+           header and the Submit button reachable without a long page scroll on a
+           laptop screen. */
+        /* body has padding: 20px 0, so subtract both to sit exactly in the
+           viewport rather than overflowing it by 40px. */
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* Unobtrusive scrollbar — it is a card, not a document. */
+    .container::-webkit-scrollbar {
+        width: 9px;
+    }
+
+    .container::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .container::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.18);
+        border-radius: 5px;
+    }
+
+    .container::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    .container {
+        scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+        scrollbar-width: thin;
     }
     .container header{
         position: relative;
@@ -211,6 +242,41 @@
         color: #2e2e2e;
     }
 
+    /* "Did you mean …?" — one quiet inline sentence.
+       `.container form button` (further down) gives EVERY button in the form a
+       45px blue block, which turned this suggestion into a full-width banner with
+       the sentence broken across three lines. These override that. */
+    .email-suggestion {
+        color: #444;
+        display: block;
+        font-size: 12px;
+        line-height: 1.4;
+        margin-top: 4px;
+    }
+
+    .container form button.email-suggestion-apply {
+        background: none;
+        border: none;
+        border-radius: 0;
+        color: #0b5ed7;
+        cursor: pointer;
+        display: inline;
+        font-size: 12px;
+        font-weight: 600;
+        height: auto;
+        margin: 0;
+        max-width: none;
+        padding: 0;
+        text-decoration: underline;
+        vertical-align: baseline;
+        width: auto;
+    }
+
+    .container form button.email-suggestion-apply:hover {
+        background: none;
+        color: #0a4bb0;
+    }
+
     /* Echo-back above the submit button. Deliberately quiet — it is a
        last-glance check, not a warning. */
     .email-echo {
@@ -304,10 +370,32 @@
     .pw-strength[data-level="good"]   .pw-strength-label { color: #5a8c08; }
     .pw-strength[data-level="strong"] .pw-strength-label { color: #1a7f37; }
 
+    /* Spans the whole form row — see the note in register.blade.php. */
+    .container form .fields > .password-checklist {
+        grid-column: 1 / -1;
+    }
+
+    /* Three across instead of five stacked: the panel is now full width, so the
+       rules fit on two short lines rather than a tall column. */
     .password-checklist ul {
+        column-gap: 18px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         list-style: none;
         margin: 0;
         padding: 0;
+    }
+
+    @media screen and (max-width: 900px) {
+        .password-checklist ul {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media screen and (max-width: 600px) {
+        .password-checklist ul {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     .password-checklist li {
@@ -315,8 +403,8 @@
         color: #6b6b6b;
         display: flex;
         font-size: 11.5px;
-        gap: 6px;
-        line-height: 1.6;
+        gap: 5px;
+        line-height: 1.5;
         transition: color 0.15s ease;
     }
 
