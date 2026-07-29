@@ -48,6 +48,8 @@
                             <input
                                 type="text"
                                 name="name"
+                                autocapitalize="words"
+                                data-titlecase
                                 placeholder="e.g. Juan Dela Cruz"
                                 value="{{ old('name') }}"
                                 required>
@@ -62,6 +64,8 @@
                             <input
                                 type="text"
                                 name="position"
+                                autocapitalize="words"
+                                data-titlecase
                                 placeholder="e.g. Teacher I"
                                 value="{{ old('position') }}"
                                 required>
@@ -115,6 +119,8 @@
                             <input
                                 type="text"
                                 name="place_of_birth"
+                                autocapitalize="words"
+                                data-titlecase
                                 placeholder="e.g. Naga City"
                                 value="{{ old('place_of_birth') }}"
                                 required>
@@ -156,6 +162,8 @@
                             <input
                                 type="text"
                                 name="station"
+                                autocapitalize="words"
+                                data-titlecase
                                 placeholder="e.g. Naga Central School"
                                 value="{{ old('station') }}"
                                 required>
@@ -187,7 +195,10 @@
                                 type="email"
                                 id="email"
                                 name="email"
-                                placeholder="e.g. juan.delacruz@deped.gov.ph"
+                                placeholder="DepEd or Gmail, e.g. juan.delacruz@deped.gov.ph"
+                                inputmode="email"
+                                autocapitalize="off"
+                                spellcheck="false"
                                 value="{{ old('email') }}"
                                 aria-describedby="email-suggestion"
                                 required>
@@ -234,8 +245,7 @@
                                  class="password-checklist"
                                  data-password-checklist
                                  data-for="password"
-                                 data-confirm="conPassword"
-                                 hidden>
+                                 data-confirm="conPassword">
                                 {{-- Segments give an at-a-glance sense of progress; the
                                      rows below stay authoritative about what is actually
                                      required, so the bar can never imply a password is
@@ -346,6 +356,7 @@
 </script>
 <script src="{{ asset('assets/js/email-typo-check.js') }}"></script>
 <script src="{{ asset('assets/js/password-checklist.js') }}"></script>
+<script src="{{ asset('assets/js/form-titlecase.js') }}"></script>
 </body>
 
 </html>

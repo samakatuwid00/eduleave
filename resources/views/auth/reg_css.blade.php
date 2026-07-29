@@ -155,13 +155,35 @@
        version was needed when rows were a single flex line and any extra height
        shifted the whole row; under the grid each cell grows on its own, and an
        absolute error would simply overlap the row beneath it. */
-    .input-field .error {
+    /* Applies to every .error, not just those inside .input-field. The Turnstile
+       error sits in a plain .center wrapper and was rendering as unstyled black
+       text — the one message on the form that had no red at all. */
+    .error {
         color: #B00020;
+        display: block;
         font-size: 12px;
+        font-weight: 500;
         line-height: 1.35;
-        margin-top: 2px;
+        margin-top: 4px;
         text-align: left;
         width: 100%;
+    }
+
+    .center .error {
+        text-align: center;
+    }
+
+    /* A field the server rejected keeps a red edge, so the message and the input
+       it belongs to stay visibly connected on a form this wide.
+       :has() means no JS and no second list of field names to keep in sync — the
+       rendered error span itself is the signal. */
+    .input-field:has(.error) input,
+    .input-field:has(.error) select {
+        border-color: #B00020;
+    }
+
+    .input-field:has(.error) label {
+        color: #B00020;
     }
 
     .input-field input,
@@ -223,12 +245,24 @@
        are never guessing whether the password will be accepted.
        Rows mirror Rules\Password in RegisteredUserController — if that policy
        changes, change data-rule to match. */
+    /* The panel is ALWAYS in the layout, even before the user focuses the field.
+       It used to be `hidden`, so appearing on first keystroke shoved the
+       Turnstile widget and Submit button down the page mid-interaction — the
+       worst possible moment, since the user may already be reaching for them.
+       Reserving the space costs some height on an untouched form and removes the
+       shift entirely. */
     .password-checklist {
         background-color: rgba(0, 123, 255, 0.06);
         border-left: 3px solid #007BFF;
         border-radius: 3px;
         margin-top: 4px;
+        opacity: 0.55;
         padding: 7px 9px;
+        transition: opacity 0.15s ease;
+    }
+
+    .password-checklist.is-active {
+        opacity: 1;
     }
 
     /* Segmented strength bar. Five segments: one per server rule, plus a fifth

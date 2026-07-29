@@ -4,7 +4,8 @@ test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
     $response->assertStatus(200)
-        ->assertSee('placeholder="e.g. juan.delacruz@deped.gov.ph"', false)
+        // Names both accepted domains: staff use DepEd and personal Gmail addresses.
+        ->assertSee('DepEd or Gmail', false)
         ->assertSee('name="civil_status"', false)
         ->assertSee('Select Civil Status')
         // The static hint is replaced by a live checklist whose rows mirror

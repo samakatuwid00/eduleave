@@ -104,13 +104,15 @@
         var refresh = function () {
             evaluate(panel, field.value, confirmField ? confirmField.value : '');
 
-            // Hide again once both fields are empty, so an untouched form is not
-            // covered in unmet rows the user has had no chance to satisfy.
-            panel.hidden = field.value === '' && (!confirmField || confirmField.value === '');
+            // Dim rather than hide. Hiding removed the panel from the layout, so
+            // it appeared on the first keystroke and pushed Turnstile and Submit
+            // down the page while the user was mid-form.
+            var untouched = field.value === '' && (!confirmField || confirmField.value === '');
+            panel.classList.toggle('is-active', !untouched);
         };
 
         field.addEventListener('input', refresh);
-        field.addEventListener('focus', function () { panel.hidden = false; });
+        field.addEventListener('focus', function () { panel.classList.add('is-active'); });
         if (confirmField) confirmField.addEventListener('input', refresh);
 
         refresh();
