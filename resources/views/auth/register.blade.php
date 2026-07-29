@@ -203,23 +203,6 @@
                             @enderror
                         </div>
 
-                        <!-- Confirm Email -->
-                        <div class="input-field">
-                            <label>Confirm Email</label>
-                            <input
-                                type="email"
-                                id="email_confirmation"
-                                name="email_confirmation"
-                                placeholder="Re-enter your email"
-                                value="{{ old('email_confirmation') }}"
-                                onpaste="return false;"
-                                autocomplete="off"
-                                required>
-                            <small id="email-match" class="email-match" hidden></small>
-                            @error('email_confirmation')
-                            <span class="error">{{ $message }}</span>
-                            @enderror
-                        </div>
 
                         <!-- Mobile Number -->
                         <div class="input-field">
@@ -312,6 +295,16 @@
                             <div class="center"><span class="error">{{ $message }}</span></div>
                         @enderror
                     @endif
+                    {{-- Echo-back. Replaces a confirm-email field: the typo suggester
+                         already catches domain slips, and a wrong LOCAL part is now
+                         recoverable via the bounce notice on verify-email. Showing the
+                         address makes it checkable without taxing everyone with a
+                         second entry. Filled by email-typo-check.js. --}}
+                    <p class="email-echo" id="email-echo" hidden>
+                        We will send your verification link to
+                        <strong data-email-echo></strong>
+                    </p>
+
                     <div class="center">
                         <button type="submit" class="submit">
                             <span class="btnText">Submit</span>

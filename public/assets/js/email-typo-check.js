@@ -98,10 +98,10 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         var email = document.getElementById('email');
-        var confirmField = document.getElementById('email_confirmation');
         var hint = document.getElementById('email-suggestion');
         var applyButton = hint ? hint.querySelector('.email-suggestion-apply') : null;
-        var matchNote = document.getElementById('email-match');
+        var echo = document.getElementById('email-echo');
+        var echoTarget = echo ? echo.querySelector('[data-email-echo]') : null;
 
         if (email && hint && applyButton) {
             email.addEventListener('blur', function () {
@@ -120,7 +120,7 @@
                 email.value = applyButton.textContent;
                 hint.hidden = true;
                 email.dispatchEvent(new Event('input'));
-                if (confirmField) confirmField.focus();
+                if (echoTarget) echoTarget.textContent = email.value;
             });
 
             // Retyping dismisses a stale suggestion.
@@ -129,27 +129,20 @@
             });
         }
 
-        if (email && confirmField && matchNote) {
-            var checkMatch = function () {
-                if (!confirmField.value) {
-                    matchNote.hidden = true;
-                    confirmField.setCustomValidity('');
-                    return;
-                }
-
-                var matches = email.value.trim().toLowerCase() === confirmField.value.trim().toLowerCase();
-
-                matchNote.hidden = false;
-                matchNote.textContent = matches ? 'Addresses match.' : 'Addresses do not match.';
-                matchNote.style.color = matches ? '#228B22' : '#B00020';
-
-                // Server-side `same:email` is the real check; this only stops the
-                // round trip when the mismatch is already visible.
-                confirmField.setCustomValidity(matches ? '' : 'Email addresses do not match.');
+        // Echo-back near the submit button. A confirm-email field would catch a
+        // mistyped local part, but at the cost of a second entry for everyone —
+        // and that failure is now recoverable through the bounce notice. Showing
+        // the address makes it checkable for free.
+        if (email && echo && echoTarget) {
+            var showEcho = function () {
+                var value = email.value.trim();
+                echo.hidden = value === '';
+                echoTarget.textContent = value;
             };
 
-            confirmField.addEventListener('input', checkMatch);
-            email.addEventListener('input', checkMatch);
+            email.addEventListener('input', showEcho);
+            email.addEventListener('blur', showEcho);
+            showEcho();
         }
     });
 })();

@@ -47,11 +47,12 @@ class RegisteredUserController extends Controller
             'personnel' => ['required', 'in:Teaching,Non-Teaching'],
             'station' => ['required', 'string', 'max:255'],
             'civil_status' => ['required', Rule::in(['Single', 'Married', 'Widowed', 'Separated', 'Annulled'])],
-            // 'confirmed' pairs with the email_confirmation field on the form. A
-            // mistyped address is only discovered when the verification mail hard
-            // bounces, by which point the account is stuck — see
+            // No 'confirmed' rule: a second email entry taxed every applicant to
+            // prevent a failure that is now recoverable. Domain typos are caught by
+            // the suggester on the form, and a wrong local part surfaces as a bounce
+            // the user is told about and can correct themselves — see
             // docs/improvements/email-deliverability-plan.md.
-            'email' => ['required', 'string', config('mail.validate_email_dns') ? 'email:rfc,dns' : 'email:rfc', 'max:255', 'unique:users,email', 'confirmed'],
+            'email' => ['required', 'string', config('mail.validate_email_dns') ? 'email:rfc,dns' : 'email:rfc', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'string', 'max:15'],
             'password' => ['required', 'confirmed', Rules\Password::min(8)->mixedCase()->numbers()->symbols()],
             'cf-turnstile-response' => [

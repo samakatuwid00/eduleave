@@ -189,6 +189,21 @@
         color: #2e2e2e;
     }
 
+    /* Echo-back above the submit button. Deliberately quiet — it is a
+       last-glance check, not a warning. */
+    .email-echo {
+        color: #444;
+        font-size: 13px;
+        margin: 14px 0 0;
+        text-align: center;
+    }
+
+    .email-echo strong {
+        color: #1a1a1a;
+        font-weight: 600;
+        word-break: break-all;
+    }
+
     /* Not defined anywhere else in this stylesheet, and the checklist's status
        line depends on it — without this the count renders on screen. */
     .sr-only {
