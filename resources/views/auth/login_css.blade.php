@@ -60,6 +60,21 @@ body {
   height: 52px;
   margin: 18px 0;
 }
+/* Boxes that now carry a <label> size to their content instead; the input keeps
+   the original 52px. `.button` is excluded so the submit box is untouched. */
+.wrapper form .input-box:not(.button){
+  height: auto;
+}
+form .input-box:not(.button) input{
+  height: 52px;
+}
+.input-box label{
+  color: #2e2e2e;
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
 form .input-box input{
   height: 100%;
   width: 100%;

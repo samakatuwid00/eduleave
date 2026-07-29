@@ -53,25 +53,31 @@
                 @enderror
                 <!-- Email Address -->
                 <div class="input-box">
-                    <input 
-                        type="email" 
-                        name="email" 
-                        placeholder="example@gmail.com"
-                        value="{{ old('email') }}" 
-                        required 
-                        autofocus 
+                    <label for="login-email">Email</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        name="email"
+                        placeholder="e.g. juan.delacruz@deped.gov.ph"
+                        value="{{ old('email') }}"
+                        autocomplete="username"
+                        required
+                        autofocus
                     >
                 </div>
                 <!-- Password -->
                 <div class="input-box" style="position: relative;">
-                    <input 
-                        type="password" 
-                        id="password" 
-                        name="password" 
-                        placeholder="Example: SecurePass1!"
-                        value="{{ old('password') }}" 
-                        required 
-                        autofocus 
+                    <label for="password">Password</label>
+                    {{-- No example placeholder here. "Example: SecurePass1!" read as a
+                         suggested password, and on login there is no rule to state —
+                         the account's existing password is whatever it already is. --}}
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
                     >
                     <i 
                         id="togglePasswordIcon" 

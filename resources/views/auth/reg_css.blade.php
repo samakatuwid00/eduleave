@@ -108,30 +108,60 @@
         margin: 6px 0;
         color: #333;
     }
+    /* Grid, not flex. The old rule was `display:flex; align-items:center` with
+       one-third widths, which vertically CENTRED each row — so whenever one
+       field was taller than its neighbours (Password carries a checklist) the
+       shorter ones drifted downward and the labels no longer lined up.
+       A grid with `align-items: start` keeps every label on the same baseline
+       regardless of what any one cell contains. */
     .container form .fields{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        column-gap: 22px;
+        row-gap: 10px;
     }
     form .fields .input-field{
         display: flex;
-        width: calc(100% / 3 - 15px);
+        width: 100%;
         flex-direction: column;
-        margin: 4px 0;
+        margin: 0;
+        min-width: 0;
+    }
+
+    /* Password sits beside Confirm Password; its checklist would otherwise
+       stretch the shared row. Letting it overflow its cell keeps the grid rows
+       even. */
+    form .fields .input-field.password-field{
+        position: relative;
+    }
+
+    @media screen and (max-width: 900px) {
+        .container form .fields{
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media screen and (max-width: 600px) {
+        .container form .fields{
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
     .input-field {
         position: relative; /* Set relative positioning for the input field container */
     }
 
+    /* Flows in the cell rather than being pinned at top:70px. The absolute
+       version was needed when rows were a single flex line and any extra height
+       shifted the whole row; under the grid each cell grows on its own, and an
+       absolute error would simply overlap the row beneath it. */
     .input-field .error {
-        color: red;
+        color: #B00020;
         font-size: 12px;
-        position: absolute; /* Makes the error message not affect the layout */
-        top: 70px; /* Positions the error message just below the input field */
-        left: 0;
-        width: 100%; /* Ensures the error spans the width of the input field */
-        text-align: center;
+        line-height: 1.35;
+        margin-top: 2px;
+        text-align: left;
+        width: 100%;
     }
 
     .input-field input,
@@ -159,24 +189,66 @@
         color: #2e2e2e;
     }
 
-    .password-hint {
-        align-items: flex-start;
-        background-color: rgba(0, 123, 255, 0.08);
-        border-left: 3px solid #007BFF;
-        border-radius: 3px;
-        color: #444;
-        display: flex;
-        font-size: 11.5px;
-        gap: 5px;
-        line-height: 1.4;
-        margin-top: 1px;
-        padding: 6px 8px;
+    /* Not defined anywhere else in this stylesheet, and the checklist's status
+       line depends on it — without this the count renders on screen. */
+    .sr-only {
+        border: 0;
+        clip: rect(0, 0, 0, 0);
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        padding: 0;
+        position: absolute;
+        white-space: nowrap;
+        width: 1px;
     }
 
-    .password-hint i {
-        color: #007BFF;
-        flex-shrink: 0;
-        margin-top: 1px;
+    /* Live requirement checklist. Replaces the old static hint: it states the
+       same rules but tells the user which ones they have already met, so they
+       are never guessing whether the password will be accepted.
+       Rows mirror Rules\Password in RegisteredUserController — if that policy
+       changes, change data-rule to match. */
+    .password-checklist {
+        background-color: rgba(0, 123, 255, 0.06);
+        border-left: 3px solid #007BFF;
+        border-radius: 3px;
+        margin-top: 4px;
+        padding: 7px 9px;
+    }
+
+    .password-checklist ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .password-checklist li {
+        align-items: center;
+        color: #6b6b6b;
+        display: flex;
+        font-size: 11.5px;
+        gap: 6px;
+        line-height: 1.6;
+        transition: color 0.15s ease;
+    }
+
+    .password-checklist li.is-met {
+        color: #1a7f37;
+    }
+
+    /* Shape carries the state as well as colour, so it still reads for anyone
+       who cannot distinguish the green from the grey. */
+    .password-checklist .mark::before {
+        content: "\2022";
+        display: inline-block;
+        font-size: 13px;
+        text-align: center;
+        width: 11px;
+    }
+
+    .password-checklist li.is-met .mark::before {
+        content: "\2713";
+        font-weight: 700;
     }
 
     .password-fields-row {

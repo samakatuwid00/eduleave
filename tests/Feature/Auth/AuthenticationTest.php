@@ -6,8 +6,14 @@ test('login screen can be rendered', function () {
     $response = $this->get('/login');
 
     $response->assertStatus(200)
-        ->assertSee('placeholder="example@gmail.com"', false)
-        ->assertSee('placeholder="Example: SecurePass1!"', false);
+        // Both fields carry a real <label>: the placeholder was previously the
+        // only accessible name, and it disappears on the first keystroke.
+        ->assertSee('for="login-email"', false)
+        ->assertSee('for="password"', false)
+        ->assertSee('placeholder="e.g. juan.delacruz@deped.gov.ph"', false)
+        // No example password on login — it read as a suggested credential, and
+        // there is no rule to state for an account that already exists.
+        ->assertDontSee('SecurePass1!', false);
 });
 
 test('users can authenticate using the login screen', function () {

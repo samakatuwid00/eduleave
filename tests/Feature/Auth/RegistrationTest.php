@@ -4,10 +4,17 @@ test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
     $response->assertStatus(200)
-        ->assertSee('placeholder="example@gmail.com"', false)
+        ->assertSee('placeholder="e.g. juan.delacruz@deped.gov.ph"', false)
         ->assertSee('name="civil_status"', false)
         ->assertSee('Select Civil Status')
-        ->assertSee('Min. 8 chars: upper &amp; lower, number, symbol.', false);
+        // The static hint is replaced by a live checklist whose rows mirror
+        // Rules\Password in RegisteredUserController.
+        ->assertSee('data-password-checklist', false)
+        ->assertSee('At least 8 characters')
+        ->assertSee('Upper and lower case letter')
+        ->assertSee('At least one number')
+        ->assertSee('At least one symbol')
+        ->assertSee('Both passwords match');
 });
 
 test('new users can register', function () {

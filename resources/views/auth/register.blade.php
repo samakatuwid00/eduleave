@@ -48,7 +48,7 @@
                             <input
                                 type="text"
                                 name="name"
-                                placeholder="Juan Dela Cruz"
+                                placeholder="e.g. Juan Dela Cruz"
                                 value="{{ old('name') }}"
                                 required>
                             @error('name')
@@ -62,7 +62,7 @@
                             <input
                                 type="text"
                                 name="position"
-                                placeholder="Teacher I"
+                                placeholder="e.g. Teacher I"
                                 value="{{ old('position') }}"
                                 required>
                             @error('position')
@@ -115,7 +115,7 @@
                             <input
                                 type="text"
                                 name="place_of_birth"
-                                placeholder="Naga City"
+                                placeholder="e.g. Naga City"
                                 value="{{ old('place_of_birth') }}"
                                 required>
                             @error('place_of_birth')
@@ -129,7 +129,7 @@
                             <input
                                 type="number"
                                 name="employee_number"
-                                placeholder="123456"
+                                placeholder="e.g. 123456"
                                 value="{{ old('employee_number') }}"
                                 required>
                             @error('employee_number')
@@ -156,7 +156,7 @@
                             <input
                                 type="text"
                                 name="station"
-                                placeholder="Naga Central School"
+                                placeholder="e.g. Naga Central School"
                                 value="{{ old('station') }}"
                                 required>
                             @error('station')
@@ -187,7 +187,7 @@
                                 type="email"
                                 id="email"
                                 name="email"
-                                placeholder="example@gmail.com"
+                                placeholder="e.g. juan.delacruz@deped.gov.ph"
                                 value="{{ old('email') }}"
                                 aria-describedby="email-suggestion"
                                 required>
@@ -227,7 +227,7 @@
                             <input
                                 type="number"
                                 name="phone"
-                                placeholder="09171234567"
+                                placeholder="e.g. 09171234567"
                                 value="{{ old('phone') }}"
                                 required>
                             @error('phone')
@@ -240,14 +240,29 @@
                             <label>Password</label>
                             <input
                                 type="password"
+                                id="password"
                                 name="password"
-                                placeholder="Example: SecurePass1!"
                                 aria-describedby="password-requirements"
                                 required>
-                            <small id="password-requirements" class="password-hint">
-                                <i class="fas fa-info-circle"></i>
-                                <span>Min. 8 chars: upper &amp; lower, number, symbol.</span>
-                            </small>
+                            {{-- Live checklist instead of a static hint: it states the
+                                 same rules but shows which are already met. Rows mirror
+                                 Rules\Password in RegisteredUserController. --}}
+                            <div id="password-requirements"
+                                 class="password-checklist"
+                                 data-password-checklist
+                                 data-for="password"
+                                 data-confirm="conPassword"
+                                 hidden>
+                                <ul role="list">
+                                    <li data-rule="length"><span class="mark" aria-hidden="true"></span>At least 8 characters</li>
+                                    <li data-rule="mixedCase"><span class="mark" aria-hidden="true"></span>Upper and lower case letter</li>
+                                    <li data-rule="number"><span class="mark" aria-hidden="true"></span>At least one number</li>
+                                    <li data-rule="symbol"><span class="mark" aria-hidden="true"></span>At least one symbol</li>
+                                    <li data-rule="match"><span class="mark" aria-hidden="true"></span>Both passwords match</li>
+                                </ul>
+                                {{-- Screen readers get one count, not five toggles. --}}
+                                <p class="sr-only" role="status" data-password-checklist-status></p>
+                            </div>
                             @error('password')
                             <span class="error password-error">{{ $message }}</span>
                             @enderror
@@ -327,6 +342,7 @@
     });
 </script>
 <script src="{{ asset('assets/js/email-typo-check.js') }}"></script>
+<script src="{{ asset('assets/js/password-checklist.js') }}"></script>
 </body>
 
 </html>
