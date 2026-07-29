@@ -65,3 +65,6 @@ SKILL.md
 
 # Ship gate machine state (acknowledged.json stays tracked)
 .ship/findings.json
+
+# Local incident notes — never publish
+SECURITY-INCIDENT-*.md
