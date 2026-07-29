@@ -232,13 +232,26 @@
 
                         <!-- Password -->
                         <div class="input-field password-field">
-                            <label>Password</label>
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                aria-describedby="password-requirements"
-                                required>
+                            <label for="password">Password</label>
+                            <div class="password-input-wrap">
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    aria-describedby="password-requirements"
+                                    required>
+                                {{-- Icon shows STATE: eye-slash while masked, eye once
+                                     visible. Driven by password-visibility.js. --}}
+                                <button type="button"
+                                        class="password-toggle"
+                                        data-password-toggle="password"
+                                        aria-controls="password"
+                                        aria-pressed="false"
+                                        aria-label="Show password">
+                                    <i class="fas fa-eye-slash"></i>
+                                </button>
+                            </div>
                             @error('password')
                             <span class="error password-error">{{ $message }}</span>
                             @enderror
@@ -246,7 +259,7 @@
 
                         <!-- Confirm Password -->
                         <div class="input-field password-field">
-                            <label>Confirm Password</label>
+                            <label for="conPassword">Confirm Password</label>
                             <div class="password-input-wrap">
                                 <input
                                     type="password"
@@ -254,8 +267,13 @@
                                     name="password_confirmation"
                                     placeholder="Re-enter your password"
                                     required>
-                                <button type="button" id="togglePassword" class="password-toggle" aria-label="Show/hide password">
-                                    <i class="fas fa-eye"></i>
+                                <button type="button"
+                                        class="password-toggle"
+                                        data-password-toggle="conPassword"
+                                        aria-controls="conPassword"
+                                        aria-pressed="false"
+                                        aria-label="Show password">
+                                    <i class="fas fa-eye-slash"></i>
                                 </button>
                             </div>
                             @error('password_confirmation')
@@ -322,17 +340,6 @@
     </div>
 
 <script>
-    document.getElementById('togglePassword').addEventListener('click', function() {
-        const passwordField = document.getElementById('conPassword');
-        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
-        passwordField.setAttribute('type', type);
-
-        // Toggle the icon inside the button
-        const icon = this.querySelector('i');
-        icon.classList.toggle('fa-eye');
-        icon.classList.toggle('fa-eye-slash');
-    });
-
     // Add event listener for form submission
     document.getElementById('registerForm').addEventListener('submit', function(e) {
         // Show the loader when the submit button is clicked

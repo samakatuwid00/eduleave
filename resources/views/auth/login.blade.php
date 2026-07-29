@@ -80,11 +80,16 @@
                         autocomplete="current-password"
                         required
                     >
-                    <i 
-                        id="togglePasswordIcon" 
-                        class="fas fa-eye" 
-                        style="position: absolute; top: 50%; right: 10px; transform: translateY(-50%); cursor: pointer;"
-                    ></i>
+                    {{-- A real <button>, not a bare <i>: the icon was not focusable
+                         and could not be reached by keyboard at all. --}}
+                    <button type="button"
+                            class="password-toggle login-password-toggle"
+                            data-password-toggle="password"
+                            aria-controls="password"
+                            aria-pressed="false"
+                            aria-label="Show password">
+                        <i class="fas fa-eye-slash"></i>
+                    </button>
                     @error('password')
                         <span class="error">{{ $message }}</span>
                     @enderror
@@ -108,21 +113,6 @@
         </div>
 
 <script>
-    // Get the password input and the eye icon
-    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
-    const passwordInput = document.getElementById('password');
-
-    // Add event listener to toggle the password visibility
-    togglePasswordIcon.addEventListener('click', function() {
-        // Toggle the type attribute between 'password' and 'text'
-        const type = passwordInput.type === 'password' ? 'text' : 'password';
-        passwordInput.type = type;
-
-        // Toggle the icon between eye and eye-slash
-        this.classList.toggle('fa-eye');
-        this.classList.toggle('fa-eye-slash');
-    });
-
     // Handle form submission
     document.getElementById('loginForm').addEventListener('submit', function(e) {
         // Show the loader
@@ -138,5 +128,6 @@
         }, 300); // Adjust the delay as needed (in milliseconds)
     });
 </script>
+<script src="{{ asset('assets/js/password-visibility.js') }}"></script>
     </body>
 </html>
