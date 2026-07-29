@@ -22,51 +22,40 @@
         symbol: function (v) { return /[^A-Za-z0-9]/.test(v); },
     };
 
-    var LEVELS = [
-        // segments earned -> [level, label]
-        [0, 'weak', 'Too weak'],
-        [1, 'weak', 'Weak'],
-        [2, 'weak', 'Weak'],
-        [3, 'fair', 'Fair'],
-        [4, 'good', 'Good'],
-        [5, 'strong', 'Strong'],
-    ];
-
     /*
-     * Segments earned = the four server rules met, plus one bonus at 12+ chars.
+     * The bar tracks the REQUIREMENTS, not a strength heuristic.
      *
-     * The bonus is what keeps the bar honest. Without it a password that just
-     * scrapes every rule ("Aa1!aaaa") would fill the bar completely and read as
-     * "strong", which it is not. The checklist remains the authority on what is
-     * *required*; the bar only conveys how much margin there is beyond that.
+     * One segment per checklist row, filled when that row is met, so the bar and
+     * the rows below it can never disagree — the previous version scored four
+     * rules plus a length bonus and excluded the match row, which meant every rule
+     * could be ticked while the bar sat at 4/5 and read "Good". A progress bar that
+     * is not full when the form is ready to submit is just confusing.
      */
-    function strengthOf(password, rulesMet) {
-        if (password === '') return 0;
-
-        return rulesMet + (password.length >= 12 ? 1 : 0);
-    }
-
-    function paintStrength(panel, password, met) {
+    function paintProgress(panel, met, total) {
         var bar = panel.querySelector('[data-strength]');
         if (!bar) return;
 
-        var earned = strengthOf(password, met);
-        var level = LEVELS[Math.min(earned, 5)];
+        var level = met === 0 ? 'none'
+            : met === total ? 'complete'
+                : met >= Math.ceil(total / 2) ? 'partial' : 'low';
 
-        bar.setAttribute('data-level', level[1]);
+        bar.setAttribute('data-level', level);
 
         bar.querySelectorAll('.pw-strength-track span').forEach(function (seg, i) {
-            seg.classList.toggle('on', i < earned);
+            seg.classList.toggle('on', i < met);
         });
 
         var label = panel.querySelector('[data-strength-label]');
-        if (label) label.textContent = 'Password strength: ' + level[2];
+        if (label) {
+            label.textContent = met === total
+                ? 'All requirements met'
+                : met + ' of ' + total + ' requirements met';
+        }
     }
 
     function evaluate(panel, password, confirmation) {
         var met = 0;
         var total = 0;
-        var ruleHits = 0;
 
         panel.querySelectorAll('[data-rule]').forEach(function (row) {
             var name = row.dataset.rule;
@@ -77,11 +66,9 @@
             row.classList.toggle('is-met', pass);
             total += 1;
             if (pass) met += 1;
-            // The match row says nothing about strength — exclude it from the bar.
-            if (pass && name !== 'match') ruleHits += 1;
         });
 
-        paintStrength(panel, password, ruleHits);
+        paintProgress(panel, met, total);
 
         var status = panel.querySelector('[data-password-checklist-status]');
         if (status) {
@@ -101,18 +88,13 @@
             ? document.getElementById(panel.dataset.confirm)
             : null;
 
+        // Always fully visible. The panel states what a password must satisfy, so
+        // it is most useful BEFORE the user starts typing, not after.
         var refresh = function () {
             evaluate(panel, field.value, confirmField ? confirmField.value : '');
-
-            // Dim rather than hide. Hiding removed the panel from the layout, so
-            // it appeared on the first keystroke and pushed Turnstile and Submit
-            // down the page while the user was mid-form.
-            var untouched = field.value === '' && (!confirmField || confirmField.value === '');
-            panel.classList.toggle('is-active', !untouched);
         };
 
         field.addEventListener('input', refresh);
-        field.addEventListener('focus', function () { panel.classList.add('is-active'); });
         if (confirmField) confirmField.addEventListener('input', refresh);
 
         refresh();

@@ -9,10 +9,11 @@
     @if (config('services.turnstile.enabled'))
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/auth-register.css') }}">
 </head>
 
 <body>
-    @include('auth.reg_css')
     @include('admin.loader')
     <div class="container">
         <!-- Header with Back Icon -->
@@ -308,15 +309,6 @@
                             <div class="center"><span class="error">{{ $message }}</span></div>
                         @enderror
                     @endif
-                    {{-- Echo-back. Replaces a confirm-email field: the typo suggester
-                         already catches domain slips, and a wrong LOCAL part is now
-                         recoverable via the bounce notice on verify-email. Showing the
-                         address makes it checkable without taxing everyone with a
-                         second entry. Filled by email-typo-check.js. --}}
-                    <p class="email-echo" id="email-echo" hidden>
-                        We will send your verification link to
-                        <strong data-email-echo></strong>
-                    </p>
 
                     <div class="center">
                         <button type="submit" class="submit">

@@ -5,10 +5,11 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Log In</title>
     <link rel="icon" href="{{ asset('assets/images/icons8-leave-48.png') }}" type="image/png">
-    </head>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/auth-login.css') }}">
+</head>
     <body>
-        @include('auth.login_css')
-        @include('admin.loader')
+            @include('admin.loader')
         <div class="wrapper">
             <!-- Title and Icon Back Button -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">

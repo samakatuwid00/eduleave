@@ -16,9 +16,10 @@
             }
         </style>
     @endunless
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/auth-login.css') }}">
 </head>
 <body>
-    @include('auth.login_css')
     @include('admin.loader')
 
     <div class="wrapper">

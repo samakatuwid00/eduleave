@@ -1,10 +1,10 @@
 /*
- * Registration email helpers: domain typo suggestion + confirm-field match.
+ * Registration email helper: suggests a correction when the typed domain looks
+ * like a near-miss of one users actually use.
  *
- * Both are advisory on the client. The server still validates with
- * `email:rfc,dns` and `same:email` — nothing here is a security control, and the
- * suggestion in particular must never block submission, because a legitimate
- * address on an unlisted domain has to get through.
+ * Advisory only. The server still validates with `email:rfc,dns`, and the
+ * suggestion must never block submission — a legitimate address on an unlisted
+ * domain has to get through.
  *
  * Plain JS on purpose: this page is Blade + jQuery and deliberately carries no
  * front-end build step, so a short Levenshtein beats pulling in a library.
@@ -100,8 +100,6 @@
         var email = document.getElementById('email');
         var hint = document.getElementById('email-suggestion');
         var applyButton = hint ? hint.querySelector('.email-suggestion-apply') : null;
-        var echo = document.getElementById('email-echo');
-        var echoTarget = echo ? echo.querySelector('[data-email-echo]') : null;
 
         if (email && hint && applyButton) {
             email.addEventListener('blur', function () {
@@ -120,29 +118,12 @@
                 email.value = applyButton.textContent;
                 hint.hidden = true;
                 email.dispatchEvent(new Event('input'));
-                if (echoTarget) echoTarget.textContent = email.value;
             });
 
             // Retyping dismisses a stale suggestion.
             email.addEventListener('input', function () {
                 hint.hidden = true;
             });
-        }
-
-        // Echo-back near the submit button. A confirm-email field would catch a
-        // mistyped local part, but at the cost of a second entry for everyone —
-        // and that failure is now recoverable through the bounce notice. Showing
-        // the address makes it checkable for free.
-        if (email && echo && echoTarget) {
-            var showEcho = function () {
-                var value = email.value.trim();
-                echo.hidden = value === '';
-                echoTarget.textContent = value;
-            };
-
-            email.addEventListener('input', showEcho);
-            email.addEventListener('blur', showEcho);
-            showEcho();
         }
     });
 })();

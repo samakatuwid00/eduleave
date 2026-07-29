@@ -37,13 +37,14 @@ test('registration succeeds without any email confirmation field', function () {
     $this->assertDatabaseHas('users', ['email' => 'echo@example.com']);
 });
 
-test('the form offers the echo-back and no confirm-email input', function () {
+test('the form asks for the email once, with no confirmation field', function () {
     $this->get('/register')
         ->assertOk()
-        ->assertSee('id="email-echo"', false)
-        ->assertSee('data-email-echo', false)
-        ->assertSee('We will send your verification link to')
-        ->assertDontSee('name="email_confirmation"', false);
+        ->assertSee('name="email"', false)
+        ->assertDontSee('name="email_confirmation"', false)
+        // The echo-back was removed too: on a form this long it added a line of
+        // chrome for a case the bounce notice already recovers from.
+        ->assertDontSee('We will send your verification link to');
 });
 
 test('the typo suggester hook is still present', function () {
