@@ -155,7 +155,7 @@ form.secActive .form.first{
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
     column-gap: 22px;
-    row-gap: 4px;
+    row-gap: 14px;
 }
 form .fields .input-field{
     display: flex;
@@ -433,10 +433,15 @@ form .fields .input-field.password-field{
 }
 
 .password-input-wrap {
+    /* Carries the field's top margin so the wrap's box matches the input's box
+       exactly — that is what lets the toggle centre with translateY below
+       instead of guessing an offset. */
+    margin-top: 4px;
     position: relative;
 }
 
 .password-input-wrap input {
+    margin-top: 0;
     padding-right: 38px;
     width: 100%;
 }
@@ -450,11 +455,12 @@ form .fields .input-field.password-field{
     display: flex;
     height: 38px;
     justify-content: center;
-    margin: 8px 0;
+    margin: 0;
     padding: 0;
     position: absolute;
     right: 2px;
-    top: 0;
+    top: 50%;
+    transform: translateY(-50%);
     width: 36px;
 }
 
@@ -502,12 +508,13 @@ form button:hover{
     border: 0;
     color: #6c757d;
     height: 38px;
-    margin: 8px 0;
+    margin: 0;
     max-width: 36px;
     padding: 0;
     position: absolute;
     right: 2px;
-    top: 0;
+    top: 50%;
+    transform: translateY(-50%);
     width: 36px;
 }
 form button i,
