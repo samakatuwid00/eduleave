@@ -55,19 +55,54 @@
     return control.dataset.pendingLabel || form.dataset.pendingLabel || DEFAULT_LABEL;
   }
 
-  function enterPending(form, control) {
-    control.dataset.idleLabel = readLabel(control);
-    writeLabel(control, pendingLabel(form, control));
-    spinnerHost(control).classList.add(PENDING_CLASS);
+  /*
+   * Disabling the control the user just pressed moves focus to <body>, which
+   * loses a screen reader user's place. A live region inside the form carries
+   * the announcement instead, so the state is still spoken once the control
+   * itself goes inert.
+   */
+  function statusRegion(form) {
+    let region = form.querySelector('.form-pending-status');
 
-    /*
-     * aria-disabled rather than the `disabled` property. Disabling the control
-     * the user just activated throws focus back to <body>, which loses a screen
-     * reader user's place in the form. The `submitting` guard below is what
-     * actually blocks a second submission; this only announces the state.
-     */
+    if (!region) {
+      region = document.createElement('span');
+      region.className = 'form-pending-status';
+      region.setAttribute('role', 'status');
+      region.setAttribute('aria-live', 'polite');
+      form.appendChild(region);
+    }
+
+    return region;
+  }
+
+  function enterPending(form, control) {
+    const label = pendingLabel(form, control);
+
+    control.dataset.idleLabel = readLabel(control);
+    writeLabel(control, label);
+    spinnerHost(control).classList.add(PENDING_CLASS);
+    statusRegion(form).textContent = label;
+
+    // Covers the gap before the control is really disabled below.
     control.setAttribute('aria-disabled', 'true');
     form.setAttribute('aria-busy', 'true');
+
+    /*
+     * Disabled on the next tick rather than synchronously. Disabling a submit
+     * control from inside its own submit handler cancels the submission in some
+     * browsers; by the time this runs the browser has already serialised the
+     * form and started the request.
+     *
+     * This is belt and braces over the `submitting` guard: that guard blocks a
+     * second submit event, while this stops the click reaching the form at all
+     * and makes the button visibly inert. Both matter here because every POST
+     * counts against the throttle, including ones that fail validation, and the
+     * budgets are small — registration allows 2 per hour per email address, and
+     * a resent verification email 1 per minute.
+     */
+    window.setTimeout(() => {
+      control.disabled = true;
+    }, 0);
   }
 
   function leavePending(form, control) {
@@ -77,8 +112,10 @@
     }
 
     spinnerHost(control).classList.remove(PENDING_CLASS);
+    control.disabled = false;
     control.removeAttribute('aria-disabled');
     form.removeAttribute('aria-busy');
+    statusRegion(form).textContent = '';
     delete form.dataset.submitting;
   }
 

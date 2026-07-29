@@ -38,6 +38,30 @@ button.is-pending {
   cursor: progress;
 }
 
+/*
+ * The control is genuinely disabled once the request is away, so it reads as
+ * inert rather than merely busy. Without this the browser's own disabled
+ * styling would fight the button's background colour.
+ */
+.is-pending > input[type="submit"]:disabled,
+button.is-pending:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+/* Carries the pending announcement once focus leaves the disabled control. */
+.form-pending-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* The register button centres a label and a navigator icon; the icon would sit
    alongside the spinner and read as two separate indicators. */
 button.is-pending > i {
